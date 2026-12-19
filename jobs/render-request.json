@@ -1,0 +1,9 @@
+{
+  "job": "petal-demo",
+  "width": 720,
+  "fps": 24,
+  "duration": 12,
+  "samples": 2,
+  "seed": 73,
+  "narration": true
+}

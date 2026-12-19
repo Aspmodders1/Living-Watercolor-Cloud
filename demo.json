@@ -1,0 +1,11 @@
+{
+  "title": "The Petal's Promise",
+  "duration": 12,
+  "fps": 24,
+  "seed": 73,
+  "narration": [
+    {"at": 0.55, "text": "A little petal found her.", "voice": "slt"},
+    {"at": 4.9, "text": "Then the wind carried it away.", "voice": "slt"},
+    {"at": 9.0, "text": "Some memories never leave.", "voice": "slt"}
+  ]
+}

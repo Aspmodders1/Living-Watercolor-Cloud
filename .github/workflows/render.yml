@@ -1,0 +1,41 @@
+name: Living Watercolor Render
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'jobs/render-request.json'
+      - '.github/workflows/render.yml'
+permissions:
+  contents: read
+concurrency:
+  group: watercolor-render-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out engine
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install -r requirements.txt
+          ffmpeg -hide_banner -filters | grep flite
+      - name: Render video and validate
+        run: python cloud_render.py --request jobs/render-request.json --output output
+      - name: Store MP4 and QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: watercolor-video-${{ github.run_number }}
+          path: |
+            output/*.mp4
+            output/QA.json
+            output/effective-config.json
+          retention-days: 3
+          if-no-files-found: error
