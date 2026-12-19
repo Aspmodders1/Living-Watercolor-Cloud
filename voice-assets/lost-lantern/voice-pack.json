@@ -1,0 +1,945 @@
+{
+  "format": "lwc-voice-pack-v1",
+  "source": "Svara neural Hindi",
+  "model": "kenpath/svara-tts-v1",
+  "model_revision": "db8a02fc1e4eab827ff6dda5bed3b56d4d2dd51e",
+  "gguf": "prasanacodes/svara-tts-v1-Q4_K_M-GGUF",
+  "gguf_revision": "d3c7840f2594962ceeb15a0f38e8305b23a96962",
+  "codec": "hubertsiuzdak/snac_24khz",
+  "codec_revision": "d73ad176a12188fcf4f360ba3bf2c2fbbe8f58ec",
+  "story_title": "खोई हुई लालटेन",
+  "story_source_sha256": "ef26e4040a3ae1e0e0cf567e8acfbd59b0c23dca0d3f0167ff757896689ca586",
+  "clock": {
+    "sample_rate": 24000,
+    "duration_samples": 1440000,
+    "scenes": [
+      {
+        "scene_id": "lost-lantern",
+        "start_sample": 0,
+        "duration_samples": 240000,
+        "original_duration_s": 10
+      },
+      {
+        "scene_id": "the-stranger",
+        "start_sample": 240000,
+        "duration_samples": 240000,
+        "original_duration_s": 10
+      },
+      {
+        "scene_id": "crossing",
+        "start_sample": 480000,
+        "duration_samples": 240000,
+        "original_duration_s": 10
+      },
+      {
+        "scene_id": "darkness",
+        "start_sample": 720000,
+        "duration_samples": 240000,
+        "original_duration_s": 10
+      },
+      {
+        "scene_id": "little-lights",
+        "start_sample": 960000,
+        "duration_samples": 240000,
+        "original_duration_s": 10
+      },
+      {
+        "scene_id": "home",
+        "start_sample": 1200000,
+        "duration_samples": 240000,
+        "original_duration_s": 10
+      }
+    ],
+    "cues": [
+      {
+        "id": "01",
+        "scene_id": "lost-lantern",
+        "character": "meera",
+        "text": "अरे! इस सुनसान रास्ते पर किसकी लालटेन पड़ी है?",
+        "start_sample": 110400,
+        "length_samples": 94560,
+        "local_start_sample": 110400,
+        "file": "cues/01.wav",
+        "sha256": "64a5ac686f4febcd7d445b207a2035906637517aa1dba6b5e013641046aede63",
+        "style": "surprise",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "02",
+        "scene_id": "the-stranger",
+        "character": "aarav",
+        "text": "यह मेरी लालटेन है! मैं रास्ता भूल गया हूँ।",
+        "start_sample": 307200,
+        "length_samples": 87840,
+        "local_start_sample": 67200,
+        "file": "cues/02.wav",
+        "sha256": "3a3ca2a81d1c475f35f19a8d2bc1476218cab341643816508411c344f83beae6",
+        "style": "fear",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "03",
+        "scene_id": "the-stranger",
+        "character": "meera",
+        "text": "डरो मत। मैं तुम्हारे साथ चलूँगी।",
+        "start_sample": 400320,
+        "length_samples": 58080,
+        "local_start_sample": 160320,
+        "file": "cues/03.wav",
+        "sha256": "5fc458f29a20722a93392a47fb1e36afd2bb4f0429583fd49efab5b1da8ff422",
+        "style": "chat",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "04",
+        "scene_id": "crossing",
+        "character": "meera",
+        "text": "हवा बहुत तेज है। मेरे पास रहना।",
+        "start_sample": 511200,
+        "length_samples": 64800,
+        "local_start_sample": 31200,
+        "file": "cues/04.wav",
+        "sha256": "9e4c3cc2c6890e0d1f5ad2bca558a5e1c24b0c214e3e75ce0a31dc2d822f1abb",
+        "style": "clear",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "05",
+        "scene_id": "crossing",
+        "character": "aarav",
+        "text": "मुझे घर की रोशनी नहीं दिख रही।",
+        "start_sample": 612000,
+        "length_samples": 57120,
+        "local_start_sample": 132000,
+        "file": "cues/05.wav",
+        "sha256": "0d074bab138ae2022aedc923844a9687c8997ee8b5303a1324f904637aacc9d7",
+        "style": "sad",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "06",
+        "scene_id": "darkness",
+        "character": "aarav",
+        "text": "अरे! लौ बुझ गई। अब क्या करेंगे?",
+        "start_sample": 782400,
+        "length_samples": 91200,
+        "local_start_sample": 62400,
+        "file": "cues/06.wav",
+        "sha256": "7db1c588956ced93a8c5969c50925a494683580e5e2be03d72434c717f847805",
+        "style": "fear",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "07",
+        "scene_id": "darkness",
+        "character": "meera",
+        "text": "रुको। उधर पेड़ों के बीच देखो!",
+        "start_sample": 878880,
+        "length_samples": 63360,
+        "local_start_sample": 158880,
+        "file": "cues/07.wav",
+        "sha256": "e1e9a1da040134c99297679845b775e9baaba971df28e06252e9e3f1b4b8bf60",
+        "style": "surprise",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "08",
+        "scene_id": "little-lights",
+        "character": "meera",
+        "text": "देखो, जुगनू! वे बस्ती की ओर जा रहे हैं।",
+        "start_sample": 993600,
+        "length_samples": 83520,
+        "local_start_sample": 33600,
+        "file": "cues/08.wav",
+        "sha256": "167732ee8e72ed0f2a2305507f7bca296321b26fbd362b460a582711376527ab",
+        "style": "happy",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "09",
+        "scene_id": "little-lights",
+        "character": "aarav",
+        "text": "चलो, हम उनके पीछे चलते हैं!",
+        "start_sample": 1104000,
+        "length_samples": 61440,
+        "local_start_sample": 144000,
+        "file": "cues/09.wav",
+        "sha256": "10d152d61c71432559c869759fd7eb18f01a07c8a819b663ab752201e7341009",
+        "style": "happy",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "10",
+        "scene_id": "home",
+        "character": "aarav",
+        "text": "वो रहा मेरा घर!",
+        "start_sample": 1240800,
+        "length_samples": 40320,
+        "local_start_sample": 40800,
+        "file": "cues/10.wav",
+        "sha256": "fbcd0ff541c548f1feacc22d03543d3ef653866b9940712b0e61d762b61f001b",
+        "style": "happy",
+        "automated_screen_pass": true
+      },
+      {
+        "id": "11",
+        "scene_id": "home",
+        "character": "meera",
+        "text": "कभी-कभी छोटी सी रोशनी भी रास्ता दिखा देती है।",
+        "start_sample": 1310400,
+        "length_samples": 77760,
+        "local_start_sample": 110400,
+        "file": "cues/11.wav",
+        "sha256": "dfe0ddd3d4a82b128e2cf108832969e0bb5f51549db7028976807e76002fdffb",
+        "style": "chat",
+        "automated_screen_pass": true
+      }
+    ],
+    "timing_policy": "No truncation or tempo shift; scenes may extend"
+  },
+  "takes": [
+    {
+      "id": "01",
+      "scene_id": "lost-lantern",
+      "character": "meera",
+      "text": "अरे! इस सुनसान रास्ते पर किसकी लालटेन पड़ी है?",
+      "speaker": "Hindi (Female)",
+      "style": "surprise",
+      "director_note": "Quiet curiosity and a little surprise; question lifts naturally.",
+      "selected_take": {
+        "attempt": 1,
+        "seed": 1158,
+        "temperature": 0.7,
+        "file": "takes/01-1.wav",
+        "sample_rate": 24000,
+        "duration_s": 3.94,
+        "peak_dbfs": -1.56,
+        "rms_dbfs": -17.14,
+        "clipped_samples": 0,
+        "active_fraction": 0.645,
+        "rms_range_db": 15.22,
+        "leading_silence_s": 0.12,
+        "trailing_silence_s": 0.2,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "अरे, इस सुनसान रास्ती पर किसकी लालतन पड़ी है?",
+          "devanagari_share": 1.0,
+          "cer": 0.0833,
+          "wer": 0.2222
+        },
+        "seconds_to_generate_and_check": 37.27
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 1158,
+          "temperature": 0.7,
+          "file": "takes/01-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 3.94,
+          "peak_dbfs": -1.56,
+          "rms_dbfs": -17.14,
+          "clipped_samples": 0,
+          "active_fraction": 0.645,
+          "rms_range_db": 15.22,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.2,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "अरे, इस सुनसान रास्ती पर किसकी लालतन पड़ी है?",
+            "devanagari_share": 1.0,
+            "cer": 0.0833,
+            "wer": 0.2222
+          },
+          "seconds_to_generate_and_check": 37.27
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/01.wav",
+      "sha256": "64a5ac686f4febcd7d445b207a2035906637517aa1dba6b5e013641046aede63"
+    },
+    {
+      "id": "02",
+      "scene_id": "the-stranger",
+      "character": "aarav",
+      "text": "यह मेरी लालटेन है! मैं रास्ता भूल गया हूँ।",
+      "speaker": "Hindi (Male)",
+      "style": "fear",
+      "director_note": "Recognizes his own lantern in relief, then admits he is lost.",
+      "selected_take": {
+        "attempt": 1,
+        "seed": 2207,
+        "temperature": 0.7,
+        "file": "takes/02-1.wav",
+        "sample_rate": 24000,
+        "duration_s": 3.66,
+        "peak_dbfs": -1.55,
+        "rms_dbfs": -17.92,
+        "clipped_samples": 0,
+        "active_fraction": 0.76,
+        "rms_range_db": 12.98,
+        "leading_silence_s": 0.12,
+        "trailing_silence_s": 0.2,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "यह मेरी लाल तेन है, मैं रास्ता भूल गया हूँ",
+          "devanagari_share": 1.0,
+          "cer": 0.0312,
+          "wer": 0.2222
+        },
+        "seconds_to_generate_and_check": 34.08
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 2207,
+          "temperature": 0.7,
+          "file": "takes/02-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 3.66,
+          "peak_dbfs": -1.55,
+          "rms_dbfs": -17.92,
+          "clipped_samples": 0,
+          "active_fraction": 0.76,
+          "rms_range_db": 12.98,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.2,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "यह मेरी लाल तेन है, मैं रास्ता भूल गया हूँ",
+            "devanagari_share": 1.0,
+            "cer": 0.0312,
+            "wer": 0.2222
+          },
+          "seconds_to_generate_and_check": 34.08
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/02.wav",
+      "sha256": "3a3ca2a81d1c475f35f19a8d2bc1476218cab341643816508411c344f83beae6"
+    },
+    {
+      "id": "03",
+      "scene_id": "the-stranger",
+      "character": "meera",
+      "text": "डरो मत। मैं तुम्हारे साथ चलूँगी।",
+      "speaker": "Hindi (Female)",
+      "style": "chat",
+      "director_note": "Calm, warm reassurance; a real pause after the first sentence.",
+      "selected_take": {
+        "attempt": 3,
+        "seed": 22541,
+        "temperature": 0.62,
+        "file": "takes/03-3-repair.wav",
+        "style": "chat",
+        "synthesis_text": "डरो मत। ... मैं तुम्हारे साथ चलूँगी।",
+        "sample_rate": 24000,
+        "duration_s": 2.42,
+        "peak_dbfs": -2.04,
+        "rms_dbfs": -18.41,
+        "clipped_samples": 0,
+        "active_fraction": 0.62,
+        "rms_range_db": 14.22,
+        "leading_silence_s": 0.12,
+        "trailing_silence_s": 0.2,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "दरो मत, मैं तुम्हारे साथ चलूँगी?",
+          "devanagari_share": 1.0,
+          "cer": 0.04,
+          "wer": 0.1667
+        },
+        "seconds_to_generate_and_check": 18.76
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 3256,
+          "temperature": 0.7,
+          "file": "takes/03-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 2.42,
+          "peak_dbfs": -1.61,
+          "rms_dbfs": -18.33,
+          "clipped_samples": 0,
+          "active_fraction": 0.62,
+          "rms_range_db": 16.18,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.2,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "दरोवत मैं तुम्हारे साथ चलूंगी",
+            "devanagari_share": 1.0,
+            "cer": 0.12,
+            "wer": 0.5
+          },
+          "seconds_to_generate_and_check": 25.96
+        },
+        {
+          "attempt": 2,
+          "seed": 3257,
+          "temperature": 0.52,
+          "file": "takes/03-2.wav",
+          "sample_rate": 24000,
+          "duration_s": 2.88,
+          "peak_dbfs": -1.52,
+          "rms_dbfs": -20.89,
+          "clipped_samples": 0,
+          "active_fraction": 0.569,
+          "rms_range_db": 13.87,
+          "leading_silence_s": 0.14,
+          "trailing_silence_s": 0.2,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "दरो मत, मैं तुम्हारे साथ शिलूगी.",
+            "devanagari_share": 1.0,
+            "cer": 0.16,
+            "wer": 0.3333
+          },
+          "seconds_to_generate_and_check": 29.06
+        },
+        {
+          "attempt": 3,
+          "seed": 22541,
+          "temperature": 0.62,
+          "file": "takes/03-3-repair.wav",
+          "style": "chat",
+          "synthesis_text": "डरो मत। ... मैं तुम्हारे साथ चलूँगी।",
+          "sample_rate": 24000,
+          "duration_s": 2.42,
+          "peak_dbfs": -2.04,
+          "rms_dbfs": -18.41,
+          "clipped_samples": 0,
+          "active_fraction": 0.62,
+          "rms_range_db": 14.22,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.2,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "दरो मत, मैं तुम्हारे साथ चलूँगी?",
+            "devanagari_share": 1.0,
+            "cer": 0.04,
+            "wer": 0.1667
+          },
+          "seconds_to_generate_and_check": 18.76
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/03.wav",
+      "sha256": "5fc458f29a20722a93392a47fb1e36afd2bb4f0429583fd49efab5b1da8ff422"
+    },
+    {
+      "id": "04",
+      "scene_id": "crossing",
+      "character": "meera",
+      "text": "हवा बहुत तेज है। मेरे पास रहना।",
+      "speaker": "Hindi (Female)",
+      "style": "clear",
+      "director_note": "Serious protective concern; steady and intelligible.",
+      "selected_take": {
+        "attempt": 2,
+        "seed": 4306,
+        "temperature": 0.52,
+        "file": "takes/04-2.wav",
+        "sample_rate": 24000,
+        "duration_s": 2.7,
+        "peak_dbfs": -1.54,
+        "rms_dbfs": -18.3,
+        "clipped_samples": 0,
+        "active_fraction": 0.6,
+        "rms_range_db": 14.13,
+        "leading_silence_s": 0.12,
+        "trailing_silence_s": 0.18,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "हवा बहुत तीज है, मेरी पास रहना",
+          "devanagari_share": 1.0,
+          "cer": 0.087,
+          "wer": 0.2857
+        },
+        "seconds_to_generate_and_check": 28.94
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 4305,
+          "temperature": 0.7,
+          "file": "takes/04-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 2.96,
+          "peak_dbfs": -1.55,
+          "rms_dbfs": -20.58,
+          "clipped_samples": 0,
+          "active_fraction": 0.527,
+          "rms_range_db": 17.08,
+          "leading_silence_s": 0.5,
+          "trailing_silence_s": 0.18,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "हवा बहुत पीज है, वीरी पास रहना?",
+            "devanagari_share": 1.0,
+            "cer": 0.2174,
+            "wer": 0.2857
+          },
+          "seconds_to_generate_and_check": 30.12
+        },
+        {
+          "attempt": 2,
+          "seed": 4306,
+          "temperature": 0.52,
+          "file": "takes/04-2.wav",
+          "sample_rate": 24000,
+          "duration_s": 2.7,
+          "peak_dbfs": -1.54,
+          "rms_dbfs": -18.3,
+          "clipped_samples": 0,
+          "active_fraction": 0.6,
+          "rms_range_db": 14.13,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.18,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "हवा बहुत तीज है, मेरी पास रहना",
+            "devanagari_share": 1.0,
+            "cer": 0.087,
+            "wer": 0.2857
+          },
+          "seconds_to_generate_and_check": 28.94
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/04.wav",
+      "sha256": "9e4c3cc2c6890e0d1f5ad2bca558a5e1c24b0c214e3e75ce0a31dc2d822f1abb"
+    },
+    {
+      "id": "05",
+      "scene_id": "crossing",
+      "character": "aarav",
+      "text": "मुझे घर की रोशनी नहीं दिख रही।",
+      "speaker": "Hindi (Male)",
+      "style": "sad",
+      "director_note": "Soft worry, searching the dark; no artificial sobbing.",
+      "selected_take": {
+        "attempt": 1,
+        "seed": 5354,
+        "temperature": 0.7,
+        "file": "takes/05-1.wav",
+        "sample_rate": 24000,
+        "duration_s": 2.38,
+        "peak_dbfs": -3.61,
+        "rms_dbfs": -17.82,
+        "clipped_samples": 0,
+        "active_fraction": 0.807,
+        "rms_range_db": 14.66,
+        "leading_silence_s": 0.12,
+        "trailing_silence_s": 0.18,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "मुझे घर की रोशनी नहीं दिख रही",
+          "devanagari_share": 1.0,
+          "cer": 0.0,
+          "wer": 0.0
+        },
+        "seconds_to_generate_and_check": 26.72
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 5354,
+          "temperature": 0.7,
+          "file": "takes/05-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 2.38,
+          "peak_dbfs": -3.61,
+          "rms_dbfs": -17.82,
+          "clipped_samples": 0,
+          "active_fraction": 0.807,
+          "rms_range_db": 14.66,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.18,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "मुझे घर की रोशनी नहीं दिख रही",
+            "devanagari_share": 1.0,
+            "cer": 0.0,
+            "wer": 0.0
+          },
+          "seconds_to_generate_and_check": 26.72
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/05.wav",
+      "sha256": "0d074bab138ae2022aedc923844a9687c8997ee8b5303a1324f904637aacc9d7"
+    },
+    {
+      "id": "06",
+      "scene_id": "darkness",
+      "character": "aarav",
+      "text": "अरे! लौ बुझ गई। अब क्या करेंगे?",
+      "speaker": "Hindi (Male)",
+      "style": "fear",
+      "director_note": "Startled by the extinguished flame; genuinely anxious question.",
+      "selected_take": {
+        "attempt": 1,
+        "seed": 6403,
+        "temperature": 0.7,
+        "file": "takes/06-1.wav",
+        "sample_rate": 24000,
+        "duration_s": 3.8,
+        "peak_dbfs": -1.51,
+        "rms_dbfs": -17.71,
+        "clipped_samples": 0,
+        "active_fraction": 0.511,
+        "rms_range_db": 18.72,
+        "leading_silence_s": 0.04,
+        "trailing_silence_s": 0.2,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "अरे, लो बुझ गई, अब क्या करेंगे?",
+          "devanagari_share": 1.0,
+          "cer": 0.0455,
+          "wer": 0.1429
+        },
+        "seconds_to_generate_and_check": 34.98
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 6403,
+          "temperature": 0.7,
+          "file": "takes/06-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 3.8,
+          "peak_dbfs": -1.51,
+          "rms_dbfs": -17.71,
+          "clipped_samples": 0,
+          "active_fraction": 0.511,
+          "rms_range_db": 18.72,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.2,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "अरे, लो बुझ गई, अब क्या करेंगे?",
+            "devanagari_share": 1.0,
+            "cer": 0.0455,
+            "wer": 0.1429
+          },
+          "seconds_to_generate_and_check": 34.98
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/06.wav",
+      "sha256": "7db1c588956ced93a8c5969c50925a494683580e5e2be03d72434c717f847805"
+    },
+    {
+      "id": "07",
+      "scene_id": "darkness",
+      "character": "meera",
+      "text": "रुको। उधर पेड़ों के बीच देखो!",
+      "speaker": "Hindi (Female)",
+      "style": "surprise",
+      "director_note": "A discovery; brief pause before pointing out the lights.",
+      "selected_take": {
+        "attempt": 1,
+        "seed": 7452,
+        "temperature": 0.7,
+        "file": "takes/07-1.wav",
+        "sample_rate": 24000,
+        "duration_s": 2.64,
+        "peak_dbfs": -4.03,
+        "rms_dbfs": -18.17,
+        "clipped_samples": 0,
+        "active_fraction": 0.591,
+        "rms_range_db": 18.84,
+        "leading_silence_s": 0.12,
+        "trailing_silence_s": 0.18,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "रुको उधर पेडों की बीच देखो",
+          "devanagari_share": 1.0,
+          "cer": 0.0909,
+          "wer": 0.3333
+        },
+        "seconds_to_generate_and_check": 30.21
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 7452,
+          "temperature": 0.7,
+          "file": "takes/07-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 2.64,
+          "peak_dbfs": -4.03,
+          "rms_dbfs": -18.17,
+          "clipped_samples": 0,
+          "active_fraction": 0.591,
+          "rms_range_db": 18.84,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.18,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "रुको उधर पेडों की बीच देखो",
+            "devanagari_share": 1.0,
+            "cer": 0.0909,
+            "wer": 0.3333
+          },
+          "seconds_to_generate_and_check": 30.21
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/07.wav",
+      "sha256": "e1e9a1da040134c99297679845b775e9baaba971df28e06252e9e3f1b4b8bf60"
+    },
+    {
+      "id": "08",
+      "scene_id": "little-lights",
+      "character": "meera",
+      "text": "देखो, जुगनू! वे बस्ती की ओर जा रहे हैं।",
+      "speaker": "Hindi (Female)",
+      "style": "happy",
+      "director_note": "Small delighted discovery, not shouting.",
+      "selected_take": {
+        "attempt": 1,
+        "seed": 8501,
+        "temperature": 0.7,
+        "file": "takes/08-1.wav",
+        "sample_rate": 24000,
+        "duration_s": 3.48,
+        "peak_dbfs": -1.49,
+        "rms_dbfs": -18.19,
+        "clipped_samples": 0,
+        "active_fraction": 0.638,
+        "rms_range_db": 17.87,
+        "leading_silence_s": 0.12,
+        "trailing_silence_s": 0.2,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "देखो, जुगनु वेबस्ती की ओर जा रहे हैं।",
+          "devanagari_share": 1.0,
+          "cer": 0.0357,
+          "wer": 0.3333
+        },
+        "seconds_to_generate_and_check": 34.64
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 8501,
+          "temperature": 0.7,
+          "file": "takes/08-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 3.48,
+          "peak_dbfs": -1.49,
+          "rms_dbfs": -18.19,
+          "clipped_samples": 0,
+          "active_fraction": 0.638,
+          "rms_range_db": 17.87,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.2,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "देखो, जुगनु वेबस्ती की ओर जा रहे हैं।",
+            "devanagari_share": 1.0,
+            "cer": 0.0357,
+            "wer": 0.3333
+          },
+          "seconds_to_generate_and_check": 34.64
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/08.wav",
+      "sha256": "167732ee8e72ed0f2a2305507f7bca296321b26fbd362b460a582711376527ab"
+    },
+    {
+      "id": "09",
+      "scene_id": "little-lights",
+      "character": "aarav",
+      "text": "चलो, हम उनके पीछे चलते हैं!",
+      "speaker": "Hindi (Male)",
+      "style": "happy",
+      "director_note": "Hopeful eagerness; a natural clear invitation.",
+      "selected_take": {
+        "attempt": 1,
+        "seed": 9550,
+        "temperature": 0.7,
+        "file": "takes/09-1.wav",
+        "sample_rate": 24000,
+        "duration_s": 2.56,
+        "peak_dbfs": -2.94,
+        "rms_dbfs": -18.17,
+        "clipped_samples": 0,
+        "active_fraction": 0.672,
+        "rms_range_db": 17.12,
+        "leading_silence_s": 0.06,
+        "trailing_silence_s": 0.2,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "चलो, हम उनके पीछे चलते हैं.",
+          "devanagari_share": 1.0,
+          "cer": 0.0,
+          "wer": 0.0
+        },
+        "seconds_to_generate_and_check": 26.44
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 9550,
+          "temperature": 0.7,
+          "file": "takes/09-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 2.56,
+          "peak_dbfs": -2.94,
+          "rms_dbfs": -18.17,
+          "clipped_samples": 0,
+          "active_fraction": 0.672,
+          "rms_range_db": 17.12,
+          "leading_silence_s": 0.06,
+          "trailing_silence_s": 0.2,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "चलो, हम उनके पीछे चलते हैं.",
+            "devanagari_share": 1.0,
+            "cer": 0.0,
+            "wer": 0.0
+          },
+          "seconds_to_generate_and_check": 26.44
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/09.wav",
+      "sha256": "10d152d61c71432559c869759fd7eb18f01a07c8a819b663ab752201e7341009"
+    },
+    {
+      "id": "10",
+      "scene_id": "home",
+      "character": "aarav",
+      "text": "वो रहा मेरा घर!",
+      "speaker": "Hindi (Male)",
+      "style": "happy",
+      "director_note": "Sudden relief and joy at recognizing home.",
+      "selected_take": {
+        "attempt": 1,
+        "seed": 10599,
+        "temperature": 0.7,
+        "file": "takes/10-1.wav",
+        "sample_rate": 24000,
+        "duration_s": 1.68,
+        "peak_dbfs": -3.9,
+        "rms_dbfs": -18.82,
+        "clipped_samples": 0,
+        "active_fraction": 0.798,
+        "rms_range_db": 19.61,
+        "leading_silence_s": 0.12,
+        "trailing_silence_s": 0.2,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "वो रहा मेरा घर",
+          "devanagari_share": 1.0,
+          "cer": 0.0,
+          "wer": 0.0
+        },
+        "seconds_to_generate_and_check": 25.04
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 10599,
+          "temperature": 0.7,
+          "file": "takes/10-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 1.68,
+          "peak_dbfs": -3.9,
+          "rms_dbfs": -18.82,
+          "clipped_samples": 0,
+          "active_fraction": 0.798,
+          "rms_range_db": 19.61,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.2,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "वो रहा मेरा घर",
+            "devanagari_share": 1.0,
+            "cer": 0.0,
+            "wer": 0.0
+          },
+          "seconds_to_generate_and_check": 25.04
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/10.wav",
+      "sha256": "fbcd0ff541c548f1feacc22d03543d3ef653866b9940712b0e61d762b61f001b"
+    },
+    {
+      "id": "11",
+      "scene_id": "home",
+      "character": "meera",
+      "text": "कभी-कभी छोटी सी रोशनी भी रास्ता दिखा देती है।",
+      "speaker": "Hindi (Female)",
+      "style": "chat",
+      "director_note": "Warm reflective closing line, gentle rhythm, no narrator-like boom.",
+      "selected_take": {
+        "attempt": 1,
+        "seed": 11648,
+        "temperature": 0.7,
+        "file": "takes/11-1.wav",
+        "sample_rate": 24000,
+        "duration_s": 3.24,
+        "peak_dbfs": -1.49,
+        "rms_dbfs": -17.65,
+        "clipped_samples": 0,
+        "active_fraction": 0.704,
+        "rms_range_db": 14.91,
+        "leading_silence_s": 0.12,
+        "trailing_silence_s": 0.18,
+        "technical_pass": true,
+        "recognition": {
+          "transcript": "कभी कभी छोटी सी रोश्णी भी रास्ता दिखा देकी है",
+          "devanagari_share": 1.0,
+          "cer": 0.0857,
+          "wer": 0.2
+        },
+        "seconds_to_generate_and_check": 38.63
+      },
+      "all_takes": [
+        {
+          "attempt": 1,
+          "seed": 11648,
+          "temperature": 0.7,
+          "file": "takes/11-1.wav",
+          "sample_rate": 24000,
+          "duration_s": 3.24,
+          "peak_dbfs": -1.49,
+          "rms_dbfs": -17.65,
+          "clipped_samples": 0,
+          "active_fraction": 0.704,
+          "rms_range_db": 14.91,
+          "leading_silence_s": 0.12,
+          "trailing_silence_s": 0.18,
+          "technical_pass": true,
+          "recognition": {
+            "transcript": "कभी कभी छोटी सी रोश्णी भी रास्ता दिखा देकी है",
+            "devanagari_share": 1.0,
+            "cer": 0.0857,
+            "wer": 0.2
+          },
+          "seconds_to_generate_and_check": 38.63
+        }
+      ],
+      "automated_screen_pass": true,
+      "file": "cues/11.wav",
+      "sha256": "dfe0ddd3d4a82b128e2cf108832969e0bb5f51549db7028976807e76002fdffb"
+    }
+  ],
+  "automated_screen": "PASS",
+  "human_listening_required": true,
+  "emotion_quality_certified": false,
+  "repair": {
+    "original_pack_sha256": "064db3ba2ad92387cdb4e30d0fbaea5af80608afa8ed84b376155d611d1753ad",
+    "cue_ids": [
+      "03"
+    ],
+    "policy": "Original dialogue text, same speaker, changed punctuation/prosody or clear style only; no speech truncation"
+  }
+}

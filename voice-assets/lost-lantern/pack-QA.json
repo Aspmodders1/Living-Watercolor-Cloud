@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "cue_count": true,
+    "24khz": true,
+    "duration": true,
+    "valid_clip_hashes": true,
+    "no_overlaps": true,
+    "exact_clip_lengths": true,
+    "no_clipping": true,
+    "mix_matches_cues": true
+  },
+  "technical_pack_status": "PASS",
+  "automated_recognition": "PASS",
+  "screened_cues": 11,
+  "cue_count": 11,
+  "duration_seconds": 60.0,
+  "human_listening_required": true
+}
