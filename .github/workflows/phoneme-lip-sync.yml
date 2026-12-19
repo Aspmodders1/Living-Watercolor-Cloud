@@ -36,8 +36,12 @@ jobs:
         run: python lip-sync/align.py --out lip-output
       - name: True audio-driven close-up render
         run: python lip-sync/render_lips.py --out lip-output
+      - name: Test actual two-character story scene
+        run: python lip-sync/render_scene_test.py --out lip-output
       - name: Validate decoded MP4
-        run: python verify.py lip-output/phoneme-lipsync-demo.mp4 --report lip-output/video-QA.json
+        run: |
+          python verify.py lip-output/phoneme-lipsync-demo.mp4 --report lip-output/video-QA.json
+          python verify.py lip-output/phoneme-lipsync-scene.mp4 --report lip-output/scene-video-QA.json
       - name: Upload real demo and sync reports
         uses: actions/upload-artifact@v4
         if: always()

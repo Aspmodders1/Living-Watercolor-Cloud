@@ -59,23 +59,64 @@ def edit_rate(a,b):
         d=n
     return d[-1]/len(a)
 
-ALIASES={'aː':'ɑː','a':'ə','ɐ':'ə','ɪ':'i','ʊ':'u','e':'eː','o':'oː','ɛ':'aːi','ɛː':'aːi','ɔ':'aːu','ɔː':'aːu','əi':'aːi','əu':'aːu','ai':'aːi','au':'aːu','ɡ':'g','ɡʰ':'gʰ','ɡʱ':'gʰ','bʱ':'bʰ','dʱ':'d̪ʰ','d̪ʱ':'d̪ʰ','ɖʱ':'ɖʰ','d':'d̪','t':'t̪','tʰ':'t̪ʰ','dʰ':'d̪ʰ','tʃ':'c','tʃʰ':'cʰ','tɕ':'c','tɕʰ':'cʰ','dʒ':'ɟ','dʒʰ':'ɟʰ','dʒʱ':'ɟʰ','dʑ':'ɟ','ʃ':'ɕ','ʒ':'z','ʋ':'v','w':'v','ɹ':'r','ʔ':'h'}
+# eSpeak Hindi and the IPA checkpoint use different transcription conventions.
+# Prefer the known checkpoint convention, but never silently invent unknown phones.
+ALIASES={'ʌ':'ə','aː':'ɑː','a':'ə','ɐ':'ə','ɪ':'i','i':'iː','ʊ':'u','u':'uː',
+'e':'eː','o':'oː','ɛ':'aːi','ɛː':'aːi','ɔ':'aːu','ɔː':'aːu','əi':'aːi','əu':'aːu','ai':'aːi','au':'aːu',
+'ɡ':'g','ɡʰ':'gʰ','ɡʱ':'gʰ','bʱ':'bʰ','dʱ':'d̪ʰ','d̪ʱ':'d̪ʰ','ɖʱ':'ɖʰ','d':'d̪','t':'t̪','tʰ':'t̪ʰ','dʰ':'d̪ʰ',
+'tʃ':'c','tʃʰ':'cʰ','tɕ':'c','tɕʰ':'cʰ','dʒ':'ɟ','dʒʰ':'ɟʰ','dʒʱ':'ɟʰ','dʑ':'ɟ','ʃ':'ɕ','ʒ':'z','ʋ':'v','w':'v','ɹ':'r',
+'ɾ':'r','r.':'ɽ','ʔ':'h','kː':'k','ɡː':'g','tː':'t̪','dː':'d̪'}
+# Only genuine phone-convention alternatives: vowel length, rhotic and glottal voicing.
+EQUIV=[{'i','iː'},{'u','uː'},{'r','ɾ'},{'h','ɦ'},{'oː','aːu'},{'eː','aːi'}]
 def norm(x):
     return unicodedata.normalize('NFC',x).replace('ˈ','').replace('ˌ','').replace('͡','').replace('͜','')
+def equiv(p,q):
+    return p==q or any(p in g and q in g for g in EQUIV)
+
+def canonical_expected(ipa,vocab):
+    out=[];unknown=[];n=0; mapped_sources=0
+    for raw in ipa.strip().split():
+        if raw=='|':continue
+        n+=1
+        # NFD is needed for precomposed ũ/ẽ in eSpeak output.
+        d=unicodedata.normalize('NFD',raw);nasal='̃' in d
+        raw=norm(d.replace('̃',''))
+        found=next((x for x in (ALIASES.get(raw,raw),raw) if x in vocab and x not in ('<pad>','<unk>','|')),None)
+        if found is None:unknown.append(raw);continue
+        out.append(found)
+        if nasal and 'ⁿ' in vocab:out.append('ⁿ')
+        elif nasal:unknown.append(raw+'̃');continue
+        mapped_sources+=1
+    return {'ipa':ipa,'expected':out,'unmapped':unknown,'coverage':round(mapped_sources/max(n,1),4)}
+
 def pronunciation(text,vocab,backend):
-    # Word delimiters retained only for audit. Hindi schwa deletion is handled by eSpeak.
     from phonemizer.separator import Separator
     ipa=backend.phonemize([text],separator=Separator(phone=' ',word=' | '),strip=True)[0]
-    out=[];unknown=[];n=0
-    for p in ipa.strip().split():
-        if p=='|':continue
-        p=norm(p);n+=1
-        if not p:continue
-        opts=[p,ALIASES.get(p,p),norm(p).replace('̃',''),ALIASES.get(p.replace('̃',''),p.replace('̃',''))]
-        found=next((x for x in opts if x in vocab and x not in ('<pad>','<unk>','|')),None)
-        if found is None:unknown.append(p)
-        else:out.append(found)
-    return {'ipa':ipa,'expected':out,'unmapped':unknown,'coverage':round(len(out)/max(n,1),4)}
+    return canonical_expected(ipa,vocab)
+
+def adapt_conventions(expected,observed):
+    """Only adapt genuine near-equivalent conventions using monotonic edit alignment.
+    Do not insert an observed extra schwa or substitute arbitrary phones.
+    """
+    n,m=len(expected),len(observed)
+    d=np.zeros((n+1,m+1));d[:,0]=np.arange(n+1);d[0,:]=np.arange(m+1)
+    back=np.zeros((n+1,m+1),dtype=np.int8)
+    back[1:,0]=1;back[0,1:]=2
+    for i in range(1,n+1):
+        for j in range(1,m+1):
+            match=0 if expected[i-1]==observed[j-1] else .15 if equiv(expected[i-1],observed[j-1]) else 1
+            cand=(d[i-1,j-1]+match,d[i-1,j]+1,d[i,j-1]+1)
+            k=int(np.argmin(cand));d[i,j]=cand[k];back[i,j]=k
+    adapted=list(expected);i,j=n,m;changes=[]
+    while i or j:
+        k=back[i,j]
+        if i and j and k==0:
+            if expected[i-1]!=observed[j-1] and equiv(expected[i-1],observed[j-1]):
+                adapted[i-1]=observed[j-1];changes.append({'index':i-1,'expected':expected[i-1],'accepted_variant':observed[j-1]})
+            i-=1;j-=1
+        elif i and (k==1 or not j):i-=1
+        else:j-=1
+    return adapted,changes,round(float(d[n,m])/max(n,1),4)
 
 def quiet_intervals(wav,rate=RATE,min_ms=130):
     k=rate//100;n=len(wav)//k
@@ -152,14 +193,17 @@ def align_cue(path,text,model,processor,backend,vocab,revision):
     obs=greedy(logp,blank)
     ignore={blank,vocab.get('|',-1),vocab.get('<unk>',-1)}
     detected=[r['token_id'] for r in obs if r['token_id'] not in ignore]
-    expected=pronunciation(text,vocab,backend);target=[vocab[p] for p in expected['expected']]
-    per=edit_rate(target,detected);mode='acoustic-recognition';pathrows=obs;penalty=None;warn=[]
+    expected=pronunciation(text,vocab,backend);observed=[inv.get(i,'<unk>') for i in detected]
+    adapted,changes,weighted=adapt_conventions(expected['expected'],observed)
+    target=[vocab[p] for p in adapted]
+    per=edit_rate(target,detected);mode='acoustic-recognition';pathrows=obs;penalty=None;warn=[];forced_stats=None
     if expected['coverage']>=.92 and per is not None and per<=.45 and target:
         try:
             candidate,penalty=forced_ctc(logp,target,blank)
             # Avoid forcing an incorrect script onto the speech. Low evidence stays review-required.
-            mean=float(np.mean([r['confidence'] for r in candidate]))
-            if penalty<=1.25 and mean>=.18:
+            values=np.array([r['confidence'] for r in candidate]);mean=float(values.mean())
+            forced_stats={'mean_posterior':round(mean,4),'p10_posterior':round(float(np.percentile(values,10)),4),'low_evidence_fraction':round(float((values<.1).mean()),4)}
+            if penalty<=1.25 and mean>=.35 and forced_stats['low_evidence_fraction']<=.30:
                 pathrows=candidate;mode='script-constrained-acoustic-ctc'
             else:warn.append('Script-constrained path weak; using recognised acoustic phones')
         except ValueError as e:warn.append(str(e))
@@ -169,9 +213,10 @@ def align_cue(path,text,model,processor,backend,vocab,revision):
     phones=[r for r in segments if r['phone']!='REST'];conf=float(np.mean([r['confidence'] for r in phones]))
     if len(phones)<3:warn.append('Too few acoustic phones')
     if conf<.40:warn.append('Low average phone evidence')
+    if mode=='script-constrained-acoustic-ctc' and forced_stats['low_evidence_fraction']>.10:warn.append('Some constrained phonemes have weak acoustic evidence')
     if per is None or per>.45:warn.append('High script/recognition phone disagreement')
     return {'sample_rate':RATE,'samples':len(x),'source_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'alignment_mode':mode,'neural_frame_step_ms':stride/16,'receptive_field_ms':rf/16,
-        'recognised_ipa':[inv.get(i,'<unk>') for i in detected],'expected_pronunciation':expected,'script_phone_disagreement':round(per,4) if per is not None else None,'forced_path_penalty':penalty,'mean_phone_posterior':round(conf,4),'phone_count':len(phones),'quiet_intervals':[list(x) for x in quiet],'segments':segments,'review_required':bool(warn),'warnings':warn,'alignment_ground_truth_verified':False}
+        'recognised_ipa':[inv.get(i,'<unk>') for i in detected],'expected_pronunciation':expected,'script_phone_disagreement':round(per,4) if per is not None else None,'forced_path_penalty':penalty,'forced_candidate_stats':forced_stats,'model_convention_target':adapted,'accepted_convention_variants':changes,'weighted_phone_disagreement':weighted,'mean_phone_posterior':round(conf,4),'phone_count':len(phones),'quiet_intervals':[list(x) for x in quiet],'segments':segments,'review_required':bool(warn),'warnings':warn,'alignment_ground_truth_verified':False}
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--demo',type=Path,default=ROOT/'lip-sync/demo.json');p.add_argument('--out',type=Path,required=True);a=p.parse_args()

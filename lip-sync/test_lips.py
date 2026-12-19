@@ -2,7 +2,7 @@ import unittest,sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from align import greedy,forced_ctc,timed_phones,quiet_intervals,edit_rate
+from align import greedy,forced_ctc,timed_phones,quiet_intervals,edit_rate,canonical_expected,adapt_conventions
 from visemes import Track,SHAPES,classify,paint_mouth
 from character import paint_actor
 from story_render import Brush
@@ -48,3 +48,11 @@ class LipTests(unittest.TestCase):
         self.assertEqual(tr.sample('meera',6000)[1],'REST')
         self.assertEqual(tr.sample('aarav',8000)[1],'MBP')
         self.assertEqual(tr.sample('meera',8000)[1],'REST')
+
+    def test_hindi_normalisation(self):
+        v={'ə','r','i','iː','uː','ⁿ','aːi','g','ɽ','t̪','eː'}
+        r=canonical_expected('ʌ ɾ ɪ | ũ | ɡ r. t ẽː',v)
+        self.assertEqual(r['expected'],['ə','r','i','uː','ⁿ','g','ɽ','t̪','eː','ⁿ'])
+        self.assertEqual(r['coverage'],1.)
+        a,changes,cost=adapt_conventions(['iː','r'],['i','ə','r'])
+        self.assertEqual(a,['i','r']);self.assertEqual(len(changes),1)
