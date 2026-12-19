@@ -1,0 +1,49 @@
+name: Hindi Voice Targeted Pronunciation Repair
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'voice-repair/**'
+      - '.github/workflows/voice-repair.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50462027577
+          name: hindi-voice-studio-1
+          path: source-pack
+      - name: Install identical CPU speech models
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'numpy>=1.24,<2' 'transformers>=4.48,<5' 'huggingface-hub>=0.28,<1' snac 'faster-whisper>=1.1,<2'
+          CMAKE_BUILD_PARALLEL_LEVEL=4 python -m pip install llama-cpp-python==0.3.16 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+      - name: Repair only flagged cues and reassemble pack
+        run: python voice-repair/repair.py --source source-pack --output repaired-voice
+      - name: Verify complete lossless pack
+        run: python voice-production/verify_pack.py repaired-voice
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hindi-voice-studio-repaired-${{ github.run_number }}
+          path: repaired-voice/
+          retention-days: 3
+          if-no-files-found: warn
