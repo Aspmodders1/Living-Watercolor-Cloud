@@ -1,0 +1,52 @@
+{
+  "title": "खोई हुई लालटेन — phoneme audition",
+  "cues": [
+    {
+      "id": "01",
+      "character": "meera",
+      "text": "अरे! इस सुनसान रास्ते पर किसकी लालटेन पड़ी है?",
+      "scene_id": "lost-lantern",
+      "file": "lip-sync/demo-assets/01.wav",
+      "sha256": "32de1e4405c7fc6167c72aa41a32f42a625d662feba73bd4f0d3fdcd7b70ffcf",
+      "voice": "Veena Q8 Kavya V3 candidate"
+    },
+    {
+      "id": "02",
+      "character": "aarav",
+      "text": "यह मेरी लालटेन है! मैं रास्ता भूल गया हूँ।",
+      "scene_id": "the-stranger",
+      "file": "voice-assets/lost-lantern/cues/02.wav",
+      "sha256": "3a3ca2a81d1c475f35f19a8d2bc1476218cab341643816508411c344f83beae6",
+      "voice": "Svara selected original voice pack"
+    },
+    {
+      "id": "03",
+      "character": "meera",
+      "text": "डरो मत। मैं तुम्हारे साथ चलूँगी।",
+      "scene_id": "the-stranger",
+      "file": "lip-sync/demo-assets/03.wav",
+      "sha256": "85740ec6dcf82529771e20cd4aea7b7418db984432d86df143abf93710754157",
+      "voice": "Veena Q8 Kavya V3 candidate"
+    },
+    {
+      "id": "08",
+      "character": "meera",
+      "text": "देखो, जुगनू! वे बस्ती की ओर जा रहे हैं।",
+      "scene_id": "little-lights",
+      "file": "lip-sync/demo-assets/08.wav",
+      "sha256": "afec9b9694b5a3e97d2035134ee407293b4553e010b3b4ce5d98eb32ac6b8b5f",
+      "voice": "Veena Q8 Kavya V3 candidate"
+    },
+    {
+      "id": "06",
+      "character": "aarav",
+      "text": "अरे! लौ बुझ गई। अब क्या करेंगे?",
+      "scene_id": "darkness",
+      "file": "voice-assets/lost-lantern/cues/06.wav",
+      "sha256": "7db1c588956ced93a8c5969c50925a494683580e5e2be03d72434c717f847805",
+      "voice": "Svara selected original voice pack"
+    }
+  ],
+  "fps": 30,
+  "width": 540
+}
