@@ -1,0 +1,6 @@
+# Stage 1 — Dialogue-first voice production
+The neural Svara audition uses two stable Hindi gender identities, scene-specific style tags, and a director sheet for the 11 lines in the original Lost Lantern story. Director notes document intent; only supported style tags and text are passed to Svara, not arbitrary style instructions. The quantized community GGUF, official tokenizer and SNAC codec revisions are recorded and pinned. No external voice reference or real-person cloning, no paid API.
+
+A bounded second take is generated when technical/recognition checks fail. Recognition is an independent Whisper large-v3-turbo transcription with Hindi and transcribe requested, no transcript supplied. The threshold is an engineering screen, not an artistic approval. Results retain clips, raw takes, and exact sample timing. Original scene start times are preserved when possible; scenes extend rather than cutting off the speech. No word/phoneme alignment or body animation changes here. No automatic fallback to eSpeak. The pack is provisional until a human listener validates acting and pronunciation.
+
+`dialogue-audition.mp3` is the spoken lines consecutively; `dialogue-studio.mp3` has scene timing, no music. `voice-pack.json` and `cues/` form the lossless voice source for later alignment/rendering.

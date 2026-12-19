@@ -1,0 +1,17 @@
+{
+  "meera": {"gender":"Female","vachik":"hi_alpha_f","performance":"warm, expressive, attentive; never exaggerated cartoon voice"},
+  "aarav": {"gender":"Male","vachik":"hi_psi_m","performance":"gentle, anxious at first, relief at the end"},
+  "cues": [
+    {"id":"01","style":"surprise","direction":"Quiet curiosity and a little surprise; question lifts naturally."},
+    {"id":"02","style":"fear","direction":"Recognizes his own lantern in relief, then admits he is lost."},
+    {"id":"03","style":"chat","direction":"Calm, warm reassurance; a real pause after the first sentence."},
+    {"id":"04","style":"clear","direction":"Serious protective concern; steady and intelligible."},
+    {"id":"05","style":"sad","direction":"Soft worry, searching the dark; no artificial sobbing."},
+    {"id":"06","style":"fear","direction":"Startled by the extinguished flame; genuinely anxious question."},
+    {"id":"07","style":"surprise","direction":"A discovery; brief pause before pointing out the lights."},
+    {"id":"08","style":"happy","direction":"Small delighted discovery, not shouting."},
+    {"id":"09","style":"happy","direction":"Hopeful eagerness; a natural clear invitation."},
+    {"id":"10","style":"happy","direction":"Sudden relief and joy at recognizing home."},
+    {"id":"11","style":"chat","direction":"Warm reflective closing line, gentle rhythm, no narrator-like boom."}
+  ]
+}
