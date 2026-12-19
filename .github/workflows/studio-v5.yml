@@ -1,0 +1,111 @@
+name: Living Watercolor V5 Studio
+on:
+  push:
+    paths:
+      - 'studio/**'
+      - '.github/workflows/studio-v5.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Demo, screenplay with exact cached dialogue, or new neural voice
+        type: choice
+        options: [demo, script-cached, script-neural, plan-only]
+        default: demo
+      script:
+        description: Hindi screenplay (Name colon dialogue, scene colon location)
+        type: string
+        required: false
+      width:
+        description: Portrait video width
+        type: choice
+        options: ['360', '540', '720']
+        default: '540'
+      samples:
+        description: Motion shutter samples
+        type: choice
+        options: ['1', '2']
+        default: '1'
+permissions:
+  contents: read
+concurrency:
+  group: watercolor-studio-v5
+  cancel-in-progress: false
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: CPU renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install 'numpy>=1.24,<2' 'Pillow>=10' scipy
+      - name: Studio and stable engine regression
+        run: |
+          python -m unittest discover -s studio -p test_studio.py -v
+          python -m unittest discover -s character-engine -p test_character.py -v
+          python -m unittest discover -s v3 -p test_performance.py -v
+          python -m unittest discover -s lip-sync -p test_lips.py -v
+          python -m unittest discover -s v2 -p test_story.py -v
+      - name: Install neural voice and acoustic alignment (only new dialogue)
+        if: inputs.mode == 'script-neural'
+        run: |
+          sudo apt-get install -y libsndfile1 espeak-ng libespeak-ng1
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers>=4.48,<5' 'huggingface-hub>=0.28,<1' snac 'faster-whisper>=1.1,<2' phonemizer
+          CMAKE_BUILD_PARALLEL_LEVEL=4 python -m pip install llama-cpp-python==0.3.16 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+      - name: Render or compile screenplay
+        env:
+          MODE: ${{ inputs.mode || 'demo' }}
+          SCRIPT: ${{ inputs.script }}
+          WIDTH: ${{ inputs.width || '540' }}
+          SAMPLES: ${{ inputs.samples || '1' }}
+        run: |
+          mkdir -p studio-output
+          if [ "$MODE" = demo ]; then
+            python studio/render_studio.py --out studio-output --width "$WIDTH" --samples "$SAMPLES"
+          else
+            printf '%s\n' "$SCRIPT" > screenplay.txt
+            if [ "$MODE" = plan-only ]; then
+              python studio/render_studio.py --script screenplay.txt --prepare-only --width "$WIDTH" --out studio-output
+            elif [ "$MODE" = script-neural ]; then
+              python studio/render_studio.py --script screenplay.txt --neural --width "$WIDTH" --samples "$SAMPLES" --out studio-output
+            else
+              python studio/render_studio.py --script screenplay.txt --width "$WIDTH" --samples "$SAMPLES" --out studio-output
+            fi
+          fi
+      - name: Actual decoded video quality gate (short films)
+        if: inputs.mode != 'plan-only'
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          q=json.load(open('studio-output/studio-QA.json'))
+          if q['duration_s']<=90:
+              subprocess.run(['python','verify.py','studio-output/Living-Watercolor-Studio-V5.mp4','--report','studio-output/video-QA.json'],check=True)
+          else:
+              p=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-of','json','studio-output/Living-Watercolor-Studio-V5.mp4']))
+              v=next(s for s in p['streams'] if s['codec_type']=='video')
+              a=next(s for s in p['streams'] if s['codec_type']=='audio')
+              assert int(v['nb_read_frames'])==q['frames'] and abs(float(a['duration'])-q['duration_s'])<.15
+          PY
+      - name: Upload final movie and QA
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-watercolor-studio-v5-${{ github.run_number }}
+          path: |
+            studio-output/*.mp4
+            studio-output/*.json
+            studio-output/*.srt
+            studio-output/voices/voice-QA.json
+          retention-days: 7
+          if-no-files-found: warn

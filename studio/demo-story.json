@@ -1,0 +1,459 @@
+{
+  "format": "lwc-studio-v5",
+  "title": "लालटेन — अभिनय और सिनेमाई परीक्षण",
+  "language": "hi",
+  "seed": 108,
+  "width": 540,
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "children",
+      "duration": 8,
+      "location": "path",
+      "mood": "dusk",
+      "weather": "breeze",
+      "camera": {
+        "from": 1.03,
+        "to": 1.13,
+        "focus": [
+          360,
+          760
+        ]
+      },
+      "cast": [
+        {
+          "character": "tara",
+          "motion": "idle",
+          "emotion": "kind",
+          "from": [
+            220,
+            1080,
+            1.65
+          ],
+          "to": [
+            220,
+            1080,
+            1.65
+          ],
+          "arrive": 0.38,
+          "facing": 1,
+          "outfit": "default",
+          "actions": [
+            {
+              "kind": "wave",
+              "from": 0.3,
+              "to": 2.0
+            },
+            {
+              "kind": "jump",
+              "from": 5.7,
+              "to": 7.6
+            }
+          ]
+        },
+        {
+          "character": "aarav",
+          "motion": "run",
+          "emotion": "worried",
+          "from": [
+            540,
+            1085,
+            1.65
+          ],
+          "to": [
+            460,
+            1085,
+            1.65
+          ],
+          "arrive": 0.38,
+          "facing": -1,
+          "outfit": "default",
+          "actions": [
+            {
+              "kind": "turn",
+              "from": 4.1,
+              "to": 6.1
+            }
+          ]
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "children-aarav",
+          "character": "aarav",
+          "text": "यह मेरी लालटेन है! मैं रास्ता भूल गया हूँ।",
+          "at": 0.45,
+          "max": 3.95,
+          "gesture": "chest"
+        },
+        {
+          "id": "children-tara",
+          "character": "tara",
+          "text": "डरो मत। मैं तुम्हारे साथ चलूँगी।",
+          "at": 4.55,
+          "max": 2.65,
+          "gesture": "reassure"
+        }
+      ],
+      "prop": {
+        "type": "lantern",
+        "owner": "tara",
+        "glow": [
+          0.55,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "teenagers",
+      "duration": 7,
+      "location": "river",
+      "mood": "storm",
+      "weather": "rain",
+      "camera": {
+        "from": 1.03,
+        "to": 1.13,
+        "focus": [
+          360,
+          760
+        ]
+      },
+      "cast": [
+        {
+          "character": "meera",
+          "motion": "walk",
+          "emotion": "focused",
+          "from": [
+            210,
+            995,
+            1.5
+          ],
+          "to": [
+            265,
+            995,
+            1.5
+          ],
+          "arrive": 0.38,
+          "facing": 1,
+          "outfit": "default"
+        },
+        {
+          "character": "kabir",
+          "motion": "walk",
+          "emotion": "worried",
+          "from": [
+            500,
+            995,
+            1.5
+          ],
+          "to": [
+            520,
+            995,
+            1.5
+          ],
+          "arrive": 0.38,
+          "facing": -1,
+          "outfit": "default"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "teenagers-meera",
+          "character": "meera",
+          "text": "हवा बहुत तेज है। मेरे पास रहना।",
+          "at": 1.05,
+          "max": 2.4,
+          "gesture": "shield"
+        },
+        {
+          "id": "teenagers-kabir",
+          "character": "kabir",
+          "text": "मुझे घर की रोशनी नहीं दिख रही।",
+          "at": 3.9,
+          "max": 2.6,
+          "gesture": "question"
+        }
+      ],
+      "prop": {
+        "type": "lantern",
+        "owner": "meera",
+        "glow": [
+          0.55,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "adults",
+      "duration": 7,
+      "location": "garden",
+      "mood": "night",
+      "weather": "fireflies",
+      "camera": {
+        "from": 1.03,
+        "to": 1.13,
+        "focus": [
+          360,
+          760
+        ]
+      },
+      "cast": [
+        {
+          "character": "naina",
+          "motion": "idle",
+          "emotion": "wonder",
+          "from": [
+            218,
+            1110,
+            1.57
+          ],
+          "to": [
+            218,
+            1110,
+            1.57
+          ],
+          "arrive": 0.38,
+          "facing": 1,
+          "outfit": "default",
+          "actions": [
+            {
+              "kind": "crouch",
+              "from": 0.4,
+              "to": 2.7
+            },
+            {
+              "kind": "hug",
+              "from": 3.3,
+              "to": 6.7,
+              "target": "dev"
+            }
+          ]
+        },
+        {
+          "character": "dev",
+          "motion": "idle",
+          "emotion": "kind",
+          "from": [
+            420,
+            1115,
+            1.57
+          ],
+          "to": [
+            420,
+            1115,
+            1.57
+          ],
+          "arrive": 0.38,
+          "facing": -1,
+          "outfit": "default",
+          "actions": [
+            {
+              "kind": "hug",
+              "from": 3.3,
+              "to": 6.7,
+              "target": "naina"
+            }
+          ]
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "adults-naina",
+          "character": "naina",
+          "text": "रुको। उधर पेड़ों के बीच देखो!",
+          "at": 0.7,
+          "max": 2.6,
+          "gesture": "point"
+        },
+        {
+          "id": "adults-dev",
+          "character": "dev",
+          "text": "चलो, हम उनके पीछे चलते हैं!",
+          "at": 3.85,
+          "max": 2.85,
+          "gesture": "reach"
+        }
+      ]
+    },
+    {
+      "id": "elders",
+      "duration": 9,
+      "location": "room",
+      "mood": "warm",
+      "weather": "clear",
+      "camera": {
+        "from": 1.03,
+        "to": 1.13,
+        "focus": [
+          360,
+          760
+        ]
+      },
+      "cast": [
+        {
+          "character": "dadi",
+          "motion": "idle",
+          "emotion": "kind",
+          "from": [
+            215,
+            1100,
+            1.5
+          ],
+          "to": [
+            215,
+            1100,
+            1.5
+          ],
+          "arrive": 0.38,
+          "facing": 1,
+          "outfit": "default",
+          "actions": [
+            {
+              "kind": "sit",
+              "from": 0.2,
+              "to": 6.2
+            },
+            {
+              "kind": "stand",
+              "from": 6.3,
+              "to": 8.7
+            }
+          ]
+        },
+        {
+          "character": "dada",
+          "motion": "walk",
+          "emotion": "worried",
+          "from": [
+            500,
+            1105,
+            1.53
+          ],
+          "to": [
+            482,
+            1105,
+            1.53
+          ],
+          "arrive": 0.38,
+          "facing": -1,
+          "outfit": "default"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "elders-dada",
+          "character": "dada",
+          "text": "अरे! लौ बुझ गई। अब क्या करेंगे?",
+          "at": 0.55,
+          "max": 4.05,
+          "gesture": "grief"
+        },
+        {
+          "id": "elders-dadi",
+          "character": "dadi",
+          "text": "कभी-कभी छोटी सी रोशनी भी रास्ता दिखा देती है।",
+          "at": 4.95,
+          "max": 3.7,
+          "gesture": "reassure"
+        }
+      ]
+    },
+    {
+      "id": "wardrobe-continuity",
+      "duration": 8,
+      "location": "market",
+      "mood": "warm",
+      "weather": "fireflies",
+      "camera": {
+        "from": 1.03,
+        "to": 1.13,
+        "focus": [
+          360,
+          760
+        ]
+      },
+      "cast": [
+        {
+          "character": "meera",
+          "motion": "idle",
+          "emotion": "happy",
+          "from": [
+            265,
+            1105,
+            1.58
+          ],
+          "to": [
+            265,
+            1105,
+            1.58
+          ],
+          "arrive": 0.38,
+          "facing": 1,
+          "outfit": "rain",
+          "actions": [
+            {
+              "kind": "pick",
+              "from": 0.2,
+              "to": 2.2
+            },
+            {
+              "kind": "carry",
+              "from": 2.2,
+              "to": 5.5
+            },
+            {
+              "kind": "place",
+              "from": 5.5,
+              "to": 7.9
+            }
+          ]
+        },
+        {
+          "character": "ishan",
+          "motion": "walk",
+          "emotion": "happy",
+          "from": [
+            500,
+            1110,
+            1.57
+          ],
+          "to": [
+            472,
+            1110,
+            1.57
+          ],
+          "arrive": 0.38,
+          "facing": -1,
+          "outfit": "default"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "wardrobe-continuity-meera",
+          "character": "meera",
+          "text": "देखो, जुगनू! वे बस्ती की ओर जा रहे हैं।",
+          "at": 0.55,
+          "max": 3.7,
+          "gesture": "point"
+        },
+        {
+          "id": "wardrobe-continuity-ishan",
+          "character": "ishan",
+          "text": "वो रहा मेरा घर!",
+          "at": 4.6,
+          "max": 2.0,
+          "gesture": "celebrate"
+        }
+      ],
+      "studio_prop": {
+        "owner": "meera",
+        "point": [
+          165,
+          830
+        ],
+        "pickup": 1.16,
+        "release": 6.748
+      }
+    }
+  ]
+}
