@@ -1,0 +1,3 @@
+# V4 native alternate speaker probe
+
+V3 used 9 takes, improved the mean same-script automatic character error rate from 7.03% to 4.82% (3.82% when retaining the better old reassurance take), but only 2/6 V3 takes passed all descriptive engineering gates. Dynamics and reassurance remained limiting. The next efficient diagnostic is a single four-cue probe using the same model and same prompts and temperatures, but native speaker Maitri rather than Kavya. A fixed voice is essential; do not mix character identities. Only choose another native speaker if comparative results and human audition justify it. No private source audio or transcript is used. V4 is not a release or a 90% subjective quality claim.
