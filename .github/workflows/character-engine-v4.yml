@@ -24,6 +24,31 @@ on:
         description: 'Integer seed (same seed + age gives same design)'
         type: string
         default: '2026'
+      build:
+        description: 'Body build (preview)'
+        type: choice
+        options: ['auto', 'slim', 'average', 'broad', 'soft']
+        default: 'auto'
+      face:
+        description: 'Face shape (preview)'
+        type: choice
+        options: ['auto', 'round', 'oval', 'square', 'heart', 'long', 'diamond']
+        default: 'auto'
+      hair:
+        description: 'Hairstyle (preview)'
+        type: choice
+        options: ['auto', 'braid', 'short', 'bob', 'bun', 'curly', 'bald', 'long', 'side_part', 'wavy']
+        default: 'auto'
+      garment:
+        description: 'Garment (preview)'
+        type: choice
+        options: ['auto', 'coat', 'kurta', 'dress', 'sweater', 'vest', 'shirt', 'sari', 'jacket']
+        default: 'auto'
+      pattern:
+        description: 'Fabric pattern (preview)'
+        type: choice
+        options: ['auto', 'plain', 'stripe', 'checks', 'floral', 'woven']
+        default: 'auto'
   push:
     paths:
       - 'character-engine/**'
@@ -69,9 +94,14 @@ jobs:
           CUSTOM_NAME: ${{ inputs.character_name }}
           CUSTOM_AGE: ${{ inputs.age }}
           CUSTOM_SEED: ${{ inputs.character_seed }}
+          CUSTOM_BUILD: ${{ inputs.build }}
+          CUSTOM_FACE: ${{ inputs.face }}
+          CUSTOM_HAIR: ${{ inputs.hair }}
+          CUSTOM_GARMENT: ${{ inputs.garment }}
+          CUSTOM_PATTERN: ${{ inputs.pattern }}
         run: |
           mkdir -p character-output
-          python character-engine/catalog.py --id custom --name "$CUSTOM_NAME" --seed "$CUSTOM_SEED" --age "$CUSTOM_AGE" --out character-output/custom-catalog.json
+          python character-engine/catalog.py --id custom --name "$CUSTOM_NAME" --seed "$CUSTOM_SEED" --age "$CUSTOM_AGE" --build "$CUSTOM_BUILD" --face "$CUSTOM_FACE" --hair "$CUSTOM_HAIR" --kind "$CUSTOM_GARMENT" --pattern "$CUSTOM_PATTERN" --out character-output/custom-catalog.json
           python character-engine/render_cast.py --catalog character-output/custom-catalog.json --sheet-only --out character-output
       - name: Upload MP4, reference sheet and reports
         uses: actions/upload-artifact@v4

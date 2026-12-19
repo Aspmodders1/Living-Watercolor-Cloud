@@ -28,6 +28,8 @@ class CharacterTests(unittest.TestCase):
  def test_seeded_generation(self):
     p=generate('a','अ',1234,'adult');q=generate('a','अ',1234,'adult')
     self.assertEqual(p,q);self.assertNotEqual(identity_hash(p),identity_hash(generate('a','अ',1235,'adult')))
+    x=generate('a','अ',1234,'adult',{'face':'oval','kind':'kurta','build':'broad','hair':'curly','pattern':'floral'})
+    self.assertEqual((x['face'],x['build'],x['hair'],x['wardrobe']['default']['kind'],x['wardrobe']['default']['pattern']),('oval','broad','curly','kurta','floral'))
  def test_reject_invalid_profile(self):
     p=copy.deepcopy(self.catalog['meera']);p['skin']='not-a-color'
     with self.assertRaises(ValueError):validate_profile('meera',p)

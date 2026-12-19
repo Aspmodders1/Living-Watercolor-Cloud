@@ -33,9 +33,9 @@ def model_sheet(catalog,out):
         # crop the complete figure and a head/shoulder study; same underlying identity.
         full=im.crop((box[0]-10,box[1]-10,box[2]+10,box[3]+10));head=full.crop((0,0,full.width,int(full.height*.42)))
         return full,head
-    n=len(catalog);cols=3;rows=math.ceil(n/cols);tw,th=460,445
+    n=len(catalog);cols=min(3,n);rows=math.ceil(n/cols);tw,th=460,445
     sheet=Image.new('RGB',(cols*tw,rows*th+74),(232,219,196));draw=ImageDraw.Draw(sheet)
-    draw.text((22,18),'Living Watercolor — character library',font=font(30,True),fill=(59,51,43))
+    draw.text((22,18),'Living Watercolor — character library' if n>1 else 'Character preview',font=font(30,True),fill=(59,51,43))
     def place(img,bounds,canvas):
         a,b,c,d=bounds
         img.thumbnail((c-a,d-b),Image.Resampling.LANCZOS);canvas.paste(img,(a+(c-a-img.width)//2,b+(d-b-img.height)//2))

@@ -57,7 +57,7 @@ def identity_hash(p):
 def resolve(catalog,cid,outfit='default'):
     p=catalog[cid];require(outfit in p['wardrobe'],'Unknown wardrobe selection')
     return {**copy.deepcopy(p),'id':cid,'identity_hash':identity_hash(p),'outfit_id':outfit,'outfit':copy.deepcopy(p['wardrobe'][outfit])}
-def generate(cid,name,seed,age='adult'):
+def generate(cid,name,seed,age='adult',overrides=None):
     """No API, no randomness across renders: the same seed generates the exact same profile."""
     require(age in AGES,'Invalid age');r=random.Random(seed)
     def choose(vals):return r.choice(sorted(vals))
@@ -70,11 +70,18 @@ def generate(cid,name,seed,age='adult'):
           'primary':r.choice(['#A36C58','#5F8590','#7D956F','#B79559','#8F789C','#B38383']),
           'secondary':r.choice(['#E2B985','#7E9E99','#D7CBC0','#846B65']),
           'bottom':'#5F696A','shoes':'#55463F'}}}
+    for key,value in (overrides or {}).items():
+        if value in (None,'auto'):continue
+        if key in ('build','face','hair'):p[key]=value
+        elif key in ('kind','pattern'):p['wardrobe']['default'][key]=value
+        else:raise ValueError('Unsupported generation override '+key)
     validate_profile(cid,p);return p
 
 def main():
     import argparse
-    a=argparse.ArgumentParser();a.add_argument('--id',required=True);a.add_argument('--name',required=True);a.add_argument('--seed',type=int,required=True);a.add_argument('--age',choices=AGES,default='adult');a.add_argument('--out',type=Path,required=True);q=a.parse_args()
-    p=generate(q.id,q.name,q.seed,q.age)
+    a=argparse.ArgumentParser();a.add_argument('--id',required=True);a.add_argument('--name',required=True);a.add_argument('--seed',type=int,required=True);a.add_argument('--age',choices=AGES,default='adult');a.add_argument('--out',type=Path,required=True)
+    for key,vals in [('build',BUILDS),('face',FACES),('hair',HAIR),('kind',CLOTHES),('pattern',PATTERNS)]:a.add_argument('--'+key,choices=['auto']+sorted(vals),default='auto')
+    q=a.parse_args()
+    p=generate(q.id,q.name,q.seed,q.age,{k:getattr(q,k) for k in ('build','face','hair','kind','pattern')})
     q.out.write_text(json.dumps({'format':'lwc-character-catalog-v1','profiles':{q.id:p}},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 if __name__=='__main__':main()

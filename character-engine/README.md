@@ -4,7 +4,7 @@ A separately versioned original procedural watercolor character library and perf
 ## Mobile operation (no local rendering)
 In GitHub → Actions → **Living Watercolor V4 Character Engine** → Run workflow:
 - **demo**: renders five shots, nine independently designed characters and ten real Hindi dialogue cues. Download the MP4, reference sheets and QA from the artifact.
-- **character-preview**: enter a name, age group and integer seed (0–2147483647). The deterministic generator creates an original editable JSON profile and rendered character reference sheet. The same name, age and seed reproduce the exact profile. No model or API download.
+- **character-preview**: enter a name, age group and integer seed (0–2147483647). Optionally choose the build, face shape, hair, garment and fabric pattern (or Auto). The deterministic generator creates an original editable JSON profile and rendered character reference sheet. The same name, age, seed and design overrides reproduce the exact profile. No model or API download.
 
 The demo reuses ten existing original public WAVs and their actual V3 acoustic phoneme tracks. No source PCM, text or timestamps are changed. Character/scene identifiers are explicitly recast for the rig audition, so voices are intentionally reused and are not custom age-matched casting. Fresh voices can be aligned via the existing Hindi phoneme tool. The alignment cache provenance and exact SHA-256 are recorded and validated.
 
