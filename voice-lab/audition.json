@@ -1,0 +1,9 @@
+{
+  "language":"hi",
+  "clips":[
+    {"id":"01-joy","role":"meera","emotion":"joy","text":"अरे, तुम आ गए! मुझे तुम्हारा ही इंतज़ार था।","vachik_voice":"hi_alpha_f","exaggeration":0.75,"cfg":0.32,"seed":189,"director_note":"Warm sudden relief, a real smile in the voice, lightly energetic, not shouted."},
+    {"id":"02-grief","role":"meera","emotion":"grief","text":"मुझे लगा था... तुम अब कभी वापस नहीं आओगे।","vachik_voice":"hi_alpha_f","exaggeration":0.68,"cfg":0.25,"seed":190,"director_note":"Quiet loss and hesitation; preserve the internal pause, no forced sob or artificial pitch bending."},
+    {"id":"03-fear","role":"aarav","emotion":"fear","text":"रुको! ये आवाज़... जंगल के अंदर से आ रही है।","vachik_voice":"hi_psi_m","exaggeration":0.85,"cfg":0.30,"seed":191,"director_note":"Alert and frightened; urgent first word followed by a natural hesitant pause."},
+    {"id":"04-reassurance","role":"aarav","emotion":"reassurance","text":"डरो मत। मैं यहीं हूँ, तुम्हारे साथ।","vachik_voice":"hi_psi_m","exaggeration":0.42,"cfg":0.48,"seed":192,"director_note":"Gentle, steady, protective reassurance, enough space between phrases."}
+  ]
+}
