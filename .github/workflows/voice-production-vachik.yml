@@ -1,0 +1,40 @@
+name: Hindi Dialogue Studio Clarity Reference
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'voice-vachik-production/**'
+      - '.github/workflows/voice-production-vachik.yml'
+permissions:
+  contents: read
+jobs:
+  voice-studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU voice and recognition runtimes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'numpy<2' 'vachik[bhava]==0.2.0' 'faster-whisper>=1.1,<2'
+      - name: Generate and screen original Hindi dialogues
+        run: python voice-vachik-production/studio.py --output studio-output-vachik
+      - name: Verify complete lossless voice pack
+        run: python voice-production/verify_pack.py studio-output-vachik
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hindi-voice-studio-vachik-${{ github.run_number }}
+          path: studio-output-vachik/
+          retention-days: 3
+          if-no-files-found: warn
