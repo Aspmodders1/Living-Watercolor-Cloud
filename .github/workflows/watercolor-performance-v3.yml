@@ -53,6 +53,8 @@ jobs:
           RENDER_WIDTH: ${{ inputs.width || '540' }}
           RENDER_FPS: ${{ inputs.fps || '30' }}
         run: python v3/pipeline.py --alignment performance-output/phonemes.json --out performance-output --width "$RENDER_WIDTH" --fps "$RENDER_FPS" --samples 2
+      - name: Master delivery loudness without altering source takes
+        run: python v3/master.py --out performance-output
       - name: Decode and inspect delivered MP4
         run: |
           python verify.py performance-output/living-watercolor-v3.mp4 --report performance-output/video-QA.json
