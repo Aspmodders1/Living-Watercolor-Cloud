@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'voice-lab'))
 from quality import wav_read,invoke,cer
 
-CTC="ai4bharat/indicwav2vec-hindi"
+CTC="harshit345/xlsr-53-wav2vec-hi"
 WHISPER="large-v3-turbo"
 
 def words(t):

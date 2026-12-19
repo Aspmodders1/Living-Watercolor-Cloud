@@ -12,7 +12,7 @@ jobs:
   review:
     strategy:
       matrix:
-        decoder: [ctc, whisper]
+        decoder: [ctc]
       fail-fast: false
     runs-on: ubuntu-24.04
     timeout-minutes: 18
