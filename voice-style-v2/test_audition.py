@@ -1,7 +1,7 @@
 import tempfile,unittest
 from pathlib import Path
 import numpy as np
-from audition import natural_master
+from audition import natural_master,clean_frames,HEAD,AUDIO
 from quality import wav_read
 from prosody import measure
 class Tests(unittest.TestCase):
@@ -15,6 +15,11 @@ class Tests(unittest.TestCase):
             i=np.nonzero(np.abs(y)>.0005)[0][0]
             ratio=np.std(y[i+2000:i+18000])/np.std(y[i+36000+2000:i+36000+18000])
             self.assertAlmostEqual(ratio,2.5,places=1)
+    def test_marker_and_final_codec_frame(self):
+        frame=[AUDIO+4096*j+9 for j in range(7)]
+        frames,tail=clean_frames([HEAD]+frame*12+frame[:2])
+        self.assertEqual(tail,2);self.assertEqual(len(frames[0]),12)
+        with self.assertRaises(ValueError):clean_frames([HEAD]+frame*12+[99])
     def test_silence_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError):natural_master(np.zeros(24000),Path(d)/'a.wav')

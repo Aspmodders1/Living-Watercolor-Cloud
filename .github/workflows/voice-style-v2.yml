@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        backend: ${{ fromJSON(github.event_name == 'push' && '["veena-q8"]' || inputs.backend == 'svara-q8' && '["svara-q8"]' || inputs.backend == 'veena-q8' && '["veena-q8"]' || '["svara-q8","veena-q8"]') }}
+        backend: ${{ fromJSON(github.event_name == 'push' && '["svara-q8"]' || inputs.backend == 'svara-q8' && '["svara-q8"]' || inputs.backend == 'veena-q8' && '["veena-q8"]' || '["svara-q8","veena-q8"]') }}
     env:
       HF_HUB_DISABLE_TELEMETRY: '1'
       OMP_NUM_THREADS: '4'

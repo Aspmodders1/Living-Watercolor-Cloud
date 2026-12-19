@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 for folder in ('voice-lab','voice-svara','voice-qc'):
     sys.path.insert(0,str(ROOT/folder))
 from quality import wav_save,wav_read,metrics,invoke
-from generate import decode_frames,START,END,STOP
+from generate import decode_frames,START,END,STOP,HEAD,AUDIO
 from review import assess
 from prosody import measure
 RATE=24000
@@ -34,6 +34,20 @@ def natural_master(y,dst):
     q['gain_db']=round(float(20*np.log10(gain)),3)
     q['technical_pass']=bool(.5<=q['duration_s']<=20 and q['clipped_samples']==0 and q['peak_dbfs']<=-.7 and q['rms_dbfs']>-36 and q['active_fraction']>=.12)
     return q
+def clean_frames(tokens):
+    # Svara may emit the speech-start marker before its audio IDs. Remove only
+    # that framing marker and a valid partial *final codec frame* (never words).
+    # All complete frames and the remaining tail must be in their own codebook.
+    if HEAD in tokens:
+        marker=len(tokens)-1-tokens[::-1].index(HEAD)
+        if any(t>=AUDIO for t in tokens[:marker]):raise ValueError('Repeated speech start inside audio')
+        tokens=tokens[marker+1:]
+    tail=len(tokens)%7
+    if tail:
+        for j,t in enumerate(tokens[-tail:]):
+            if not AUDIO+4096*j<=t<AUDIO+4096*(j+1):raise ValueError('Invalid final partial frame')
+    return decode_frames(tokens),tail
+
 def accepted(q):
     r=q['recognition']
     return bool(q['technical_pass'] and r['cer'] is not None and r['cer']<=.12 and r['wer']<=.4)
@@ -86,8 +100,7 @@ def main():
                     tokens.append(token)
                     if len(tokens)>=1680:raise ValueError('Max length without end marker; not truncating')
                 else:raise ValueError('Missing speech end marker')
-                if len(tokens)%7:raise ValueError('Incomplete audio frame')
-                frames=decode_frames(tokens)
+                frames,tail=clean_frames(tokens)
                 with torch.inference_mode():
                     y=snac.decode([torch.tensor(x.copy()).view(1,-1) for x in frames]).detach().squeeze().cpu().numpy()
                 raw=out/'takes'/f'{cid}-{attempt}-raw.wav';dst=out/'takes'/f'{cid}-{attempt}.wav'
@@ -95,7 +108,7 @@ def main():
                 q=natural_master(y,dst)
                 seg,_=asr.transcribe(str(dst),language='hi',task='transcribe',beam_size=5,condition_on_previous_text=False,temperature=0)
                 pred=' '.join(s.text.strip() for s in seg).strip()
-                q.update(attempt=attempt,seed=seed,temperature=temp,speaker=speaker,file=str(dst.relative_to(out)),recognition=assess(text,pred),prosody=measure(dst),generation_s=round(time.monotonic()-tick,2))
+                q.update(discarded_partial_codec_tokens=tail,attempt=attempt,seed=seed,temperature=temp,speaker=speaker,file=str(dst.relative_to(out)),recognition=assess(text,pred),prosody=measure(dst),generation_s=round(time.monotonic()-tick,2))
                 attempts.append(q);print(json.dumps(q,ensure_ascii=False),flush=True)
                 if accepted(q):break
             except ValueError as e:print('Rejected',cid,attempt,str(e),flush=True)
