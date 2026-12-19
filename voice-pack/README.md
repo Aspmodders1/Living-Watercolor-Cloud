@@ -1,0 +1,2 @@
+# Voice pack handoff
+Validate the original story hash, speaker, exact text, per-cue checksum, mono 24kHz PCM, original sample counts, scene boundaries and nonoverlap before later alignment or rendering. The pack is an authored speech source, not a phoneme alignment. By default a pack with a failed automated recognition screen is rejected; provisional use must be explicitly requested. Human listening approval is still separate. Run `python -m unittest discover -s voice-pack -p test_load.py -v`.
