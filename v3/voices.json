@@ -1,0 +1,104 @@
+{
+  "title": "खोई हुई लालटेन",
+  "cues": [
+    {
+      "id": "01",
+      "scene_id": "lost-lantern",
+      "character": "meera",
+      "text": "अरे! इस सुनसान रास्ते पर किसकी लालटेन पड़ी है?",
+      "file": "lip-sync/demo-assets/01.wav",
+      "sha256": "32de1e4405c7fc6167c72aa41a32f42a625d662feba73bd4f0d3fdcd7b70ffcf",
+      "voice": "Veena Q8 Kavya V3 existing audition"
+    },
+    {
+      "id": "02",
+      "scene_id": "the-stranger",
+      "character": "aarav",
+      "text": "यह मेरी लालटेन है! मैं रास्ता भूल गया हूँ।",
+      "file": "voice-assets/lost-lantern/cues/02.wav",
+      "sha256": "3a3ca2a81d1c475f35f19a8d2bc1476218cab341643816508411c344f83beae6",
+      "voice": "Svara previous production"
+    },
+    {
+      "id": "03",
+      "scene_id": "the-stranger",
+      "character": "meera",
+      "text": "डरो मत। मैं तुम्हारे साथ चलूँगी।",
+      "file": "lip-sync/demo-assets/03.wav",
+      "sha256": "85740ec6dcf82529771e20cd4aea7b7418db984432d86df143abf93710754157",
+      "voice": "Veena Q8 Kavya V3 existing audition"
+    },
+    {
+      "id": "04",
+      "scene_id": "crossing",
+      "character": "meera",
+      "text": "हवा बहुत तेज है। मेरे पास रहना।",
+      "file": "v3/04.wav",
+      "sha256": "fb250d5bcdb5b99ba303bc17d046f79a0ca181ddf6410818a14072c0ddcdce5f",
+      "voice": "Veena Q8 Kavya V3 existing audition"
+    },
+    {
+      "id": "05",
+      "scene_id": "crossing",
+      "character": "aarav",
+      "text": "मुझे घर की रोशनी नहीं दिख रही।",
+      "file": "voice-assets/lost-lantern/cues/05.wav",
+      "sha256": "0d074bab138ae2022aedc923844a9687c8997ee8b5303a1324f904637aacc9d7",
+      "voice": "Svara previous production"
+    },
+    {
+      "id": "06",
+      "scene_id": "darkness",
+      "character": "aarav",
+      "text": "अरे! लौ बुझ गई। अब क्या करेंगे?",
+      "file": "voice-assets/lost-lantern/cues/06.wav",
+      "sha256": "7db1c588956ced93a8c5969c50925a494683580e5e2be03d72434c717f847805",
+      "voice": "Svara previous production"
+    },
+    {
+      "id": "07",
+      "scene_id": "darkness",
+      "character": "meera",
+      "text": "रुको। उधर पेड़ों के बीच देखो!",
+      "file": "v3/07.wav",
+      "sha256": "c5520a269e4e1c00305dfa6260b3eaac1dc66cc99442019fc1eae65510e0a3c9",
+      "voice": "Veena Q8 Kavya V3 existing audition"
+    },
+    {
+      "id": "08",
+      "scene_id": "little-lights",
+      "character": "meera",
+      "text": "देखो, जुगनू! वे बस्ती की ओर जा रहे हैं।",
+      "file": "lip-sync/demo-assets/08.wav",
+      "sha256": "afec9b9694b5a3e97d2035134ee407293b4553e010b3b4ce5d98eb32ac6b8b5f",
+      "voice": "Veena Q8 Kavya V3 existing audition"
+    },
+    {
+      "id": "09",
+      "scene_id": "little-lights",
+      "character": "aarav",
+      "text": "चलो, हम उनके पीछे चलते हैं!",
+      "file": "voice-assets/lost-lantern/cues/09.wav",
+      "sha256": "10d152d61c71432559c869759fd7eb18f01a07c8a819b663ab752201e7341009",
+      "voice": "Svara previous production"
+    },
+    {
+      "id": "10",
+      "scene_id": "home",
+      "character": "aarav",
+      "text": "वो रहा मेरा घर!",
+      "file": "voice-assets/lost-lantern/cues/10.wav",
+      "sha256": "fbcd0ff541c548f1feacc22d03543d3ef653866b9940712b0e61d762b61f001b",
+      "voice": "Svara previous production"
+    },
+    {
+      "id": "11",
+      "scene_id": "home",
+      "character": "meera",
+      "text": "कभी-कभी छोटी सी रोशनी भी रास्ता दिखा देती है।",
+      "file": "v3/11.wav",
+      "sha256": "bee44b875f6ef828bdaeee6357aaa7a5618a8aaad1e16a7f2cb05626433ce5ce",
+      "voice": "Veena Q8 Kavya V3 existing audition"
+    }
+  ]
+}

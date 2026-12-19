@@ -1,0 +1,67 @@
+name: Living Watercolor V3 Full Performance
+on:
+  workflow_dispatch:
+    inputs:
+      width:
+        description: 'Portrait width'
+        type: choice
+        options: ['360', '540', '720']
+        default: '540'
+      fps:
+        description: 'Delivery frame rate'
+        type: choice
+        options: ['24', '30']
+        default: '30'
+  push:
+    paths:
+      - 'v3/**'
+      - '.github/workflows/watercolor-performance-v3.yml'
+permissions:
+  contents: read
+concurrency:
+  group: watercolor-performance-v3
+  cancel-in-progress: false
+jobs:
+  full-story:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: CPU renderer and Hindi alignment dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng libespeak-ng1
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'numpy>=1.24,<2' 'Pillow>=10' scipy 'transformers>=4.48,<5' 'huggingface-hub>=0.28,<1' phonemizer
+      - name: Regression tests — story, alignment, planted feet, gestures, face and transition
+        run: |
+          python -m unittest discover -s v2 -p test_story.py -v
+          python -m unittest discover -s lip-sync -p test_lips.py -v
+          python -m unittest discover -s v3 -p test_performance.py -v
+      - name: Acoustic alignment of all 11 existing Hindi voice recordings
+        run: python lip-sync/align.py --demo v3/voices.json --out performance-output
+      - name: Render entire performed story with actual dialogue and audio effects
+        env:
+          RENDER_WIDTH: ${{ inputs.width || '540' }}
+          RENDER_FPS: ${{ inputs.fps || '30' }}
+        run: python v3/pipeline.py --alignment performance-output/phonemes.json --out performance-output --width "$RENDER_WIDTH" --fps "$RENDER_FPS" --samples 2
+      - name: Decode and inspect delivered MP4
+        run: |
+          python verify.py performance-output/living-watercolor-v3.mp4 --report performance-output/video-QA.json
+          ffmpeg -hide_banner -i performance-output/living-watercolor-v3.mp4 -vn -af ebur128=peak=true -f null - 2>performance-output/loudness.txt
+      - name: Upload movie and reproducible performance reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watercolor-performance-v3-${{ github.run_number }}
+          path: performance-output
+          retention-days: 7
+          if-no-files-found: warn

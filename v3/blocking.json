@@ -1,0 +1,11 @@
+{
+  "gestures": {"01":"question","02":"chest","03":"reassure","04":"shield","05":"question","06":"grief","07":"point","08":"point","09":"reach","10":"celebrate","11":"reassure"},
+  "scenes": {
+    "lost-lantern":{"meera":{"start":"calm","looks":[{"from":2.8,"to":4.8,"x":-0.75,"y":1}],"emotions":[{"from":4.2,"to":8.9,"emotion":"wonder"}]}},
+    "the-stranger":{"meera":{"start":"curious","emotions":[{"from":2.7,"to":6.6,"emotion":"worried"}]},"aarav":{"start":"worried","emotions":[{"from":6.7,"to":9.99,"emotion":"kind"}]}},
+    "crossing":{"meera":{"start":"kind","looks":[{"from":0.2,"to":5.5,"x":0.8,"y":-0.35}]},"aarav":{"start":"calm","emotions":[{"from":5.1,"to":9.8,"emotion":"sad"}]}},
+    "darkness":{"meera":{"start":"focused","looks":[{"from":5.9,"to":10,"x":0.9,"y":-0.8}],"emotions":[{"from":6,"to":9.9,"emotion":"wonder"}]},"aarav":{"start":"worried","emotions":[{"from":2.4,"to":6.6,"emotion":"cry","ramp":0.8},{"from":7.1,"to":10,"emotion":"wonder"}]}},
+    "little-lights":{"meera":{"start":"wonder","looks":[{"from":0.1,"to":5.9,"x":0.9,"y":-0.9}]},"aarav":{"start":"sad","emotions":[{"from":5.7,"to":9.99,"emotion":"happy"}]}},
+    "home":{"meera":{"start":"kind","emotions":[{"from":4.2,"to":9.99,"emotion":"happy"}]},"aarav":{"start":"wonder","looks":[{"from":0.1,"to":4.0,"x":0.8,"y":-0.6}]}}
+  }
+}
