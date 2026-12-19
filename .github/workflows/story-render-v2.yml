@@ -1,0 +1,50 @@
+name: Living Watercolor V2 Story
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'v2/**'
+      - '.github/workflows/story-render-v2.yml'
+permissions:
+  contents: read
+concurrency:
+  group: watercolor-story-v2-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  render-story:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU renderer and Hindi voice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          python -m pip install -r requirements.txt
+          espeak-ng --voices=hi
+      - name: Validate story system
+        run: python -m unittest discover -s v2 -p test_story.py -v
+      - name: Render 1-minute story
+        run: python v2/story_render.py --story v2/story.json --output output-v2
+      - name: Validate MP4
+        run: python verify.py output-v2/lost-lantern.mp4 --report output-v2/QA.json
+      - name: Check Hindi speech and scene coverage
+        run: python v2/check_story_output.py output-v2
+      - name: Upload video and story reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: living-watercolor-v2-${{ github.run_number }}
+          path: |
+            output-v2/lost-lantern.mp4
+            output-v2/dialogue-hi.srt
+            output-v2/QA.json
+            output-v2/speech-timing.json
+            output-v2/story-compiled.json
+            output-v2/story-QA.json
+          retention-days: 3
+          if-no-files-found: error

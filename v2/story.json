@@ -1,0 +1,441 @@
+{
+  "title": "खोई हुई लालटेन",
+  "language": "hi",
+  "seed": 108,
+  "width": 540,
+  "fps": 24,
+  "characters": {
+    "meera": {
+      "name": "मीरा",
+      "hair": "braid",
+      "skin": "#CF9B77",
+      "hair_color": "#403936",
+      "coat": "#B66C50",
+      "scarf": "#557E79",
+      "pants": "#586575",
+      "voice": {
+        "variant": "f3",
+        "pitch": 59,
+        "speed": 149
+      }
+    },
+    "aarav": {
+      "name": "आरव",
+      "hair": "short",
+      "skin": "#B98665",
+      "hair_color": "#403936",
+      "coat": "#6E8799",
+      "scarf": "#D2A05D",
+      "pants": "#66625D",
+      "voice": {
+        "variant": "m3",
+        "pitch": 50,
+        "speed": 151
+      }
+    }
+  },
+  "scenes": [
+    {
+      "id": "lost-lantern",
+      "duration": 10,
+      "location": "path",
+      "mood": "dusk",
+      "weather": "breeze",
+      "camera": {
+        "from": 1.0,
+        "to": 1.13,
+        "focus": [
+          360,
+          735
+        ]
+      },
+      "cast": [
+        {
+          "character": "meera",
+          "motion": "walk",
+          "emotion": "curious",
+          "from": [
+            180,
+            1100,
+            1.7
+          ],
+          "to": [
+            345,
+            1100,
+            1.7
+          ],
+          "arrive": 0.42
+        }
+      ],
+      "prop": {
+        "type": "lantern",
+        "owner": "meera",
+        "glow": [
+          0.55,
+          0.6
+        ]
+      },
+      "dialogue": [
+        {
+          "character": "meera",
+          "at": 4.6,
+          "max": 4.7,
+          "text": "अरे! इस सुनसान रास्ते पर किसकी लालटेन पड़ी है?"
+        }
+      ]
+    },
+    {
+      "id": "the-stranger",
+      "duration": 10,
+      "location": "path",
+      "mood": "dusk",
+      "weather": "breeze",
+      "camera": {
+        "from": 1.06,
+        "to": 1.15,
+        "focus": [
+          355,
+          760
+        ]
+      },
+      "cast": [
+        {
+          "character": "meera",
+          "motion": "idle",
+          "emotion": "kind",
+          "from": [
+            240,
+            1100,
+            1.55
+          ],
+          "to": [
+            240,
+            1100,
+            1.55
+          ]
+        },
+        {
+          "character": "aarav",
+          "motion": "run",
+          "emotion": "worried",
+          "from": [
+            685,
+            1110,
+            1.55
+          ],
+          "to": [
+            500,
+            1110,
+            1.55
+          ],
+          "arrive": 0.25,
+          "facing": -1
+        }
+      ],
+      "prop": {
+        "type": "lantern",
+        "owner": "meera",
+        "glow": [
+          0.6,
+          0.6
+        ]
+      },
+      "dialogue": [
+        {
+          "character": "aarav",
+          "at": 2.8,
+          "max": 3.5,
+          "text": "यह मेरी लालटेन है! मैं रास्ता भूल गया हूँ।"
+        },
+        {
+          "character": "meera",
+          "at": 6.6,
+          "max": 3.0,
+          "text": "डरो मत। मैं तुम्हारे साथ चलूँगी।"
+        }
+      ]
+    },
+    {
+      "id": "crossing",
+      "duration": 10,
+      "location": "bridge",
+      "mood": "storm",
+      "weather": "rain",
+      "camera": {
+        "from": 1.0,
+        "to": 1.07,
+        "focus": [
+          360,
+          740
+        ]
+      },
+      "cast": [
+        {
+          "character": "meera",
+          "motion": "walk",
+          "emotion": "focused",
+          "from": [
+            125,
+            1008,
+            1.42
+          ],
+          "to": [
+            380,
+            1008,
+            1.42
+          ],
+          "arrive": 0.85
+        },
+        {
+          "character": "aarav",
+          "motion": "walk",
+          "emotion": "worried",
+          "from": [
+            290,
+            1008,
+            1.42
+          ],
+          "to": [
+            545,
+            1008,
+            1.42
+          ],
+          "arrive": 0.85
+        }
+      ],
+      "prop": {
+        "type": "lantern",
+        "owner": "meera",
+        "glow": [
+          0.65,
+          0.35
+        ]
+      },
+      "dialogue": [
+        {
+          "character": "meera",
+          "at": 1.3,
+          "max": 3.8,
+          "text": "हवा बहुत तेज है। मेरे पास रहना।"
+        },
+        {
+          "character": "aarav",
+          "at": 5.5,
+          "max": 3.6,
+          "text": "मुझे घर की रोशनी नहीं दिख रही।"
+        }
+      ]
+    },
+    {
+      "id": "darkness",
+      "duration": 10,
+      "location": "grove",
+      "mood": "storm",
+      "weather": "rain",
+      "camera": {
+        "from": 1.05,
+        "to": 1.26,
+        "focus": [
+          355,
+          710
+        ]
+      },
+      "cast": [
+        {
+          "character": "meera",
+          "motion": "idle",
+          "emotion": "worried",
+          "from": [
+            240,
+            1120,
+            1.55
+          ],
+          "to": [
+            240,
+            1120,
+            1.55
+          ]
+        },
+        {
+          "character": "aarav",
+          "motion": "idle",
+          "emotion": "sad",
+          "from": [
+            480,
+            1120,
+            1.55
+          ],
+          "to": [
+            480,
+            1120,
+            1.55
+          ],
+          "facing": -1
+        }
+      ],
+      "prop": {
+        "type": "lantern",
+        "owner": "meera",
+        "glow": [
+          0.35,
+          0
+        ]
+      },
+      "dialogue": [
+        {
+          "character": "aarav",
+          "at": 2.6,
+          "max": 3.5,
+          "text": "अरे! लौ बुझ गई। अब क्या करेंगे?"
+        },
+        {
+          "character": "meera",
+          "at": 6.4,
+          "max": 3.2,
+          "text": "रुको। उधर पेड़ों के बीच देखो!"
+        }
+      ]
+    },
+    {
+      "id": "little-lights",
+      "duration": 10,
+      "location": "grove",
+      "mood": "night",
+      "weather": "fireflies",
+      "camera": {
+        "from": 1.06,
+        "to": 1.0,
+        "focus": [
+          355,
+          710
+        ]
+      },
+      "cast": [
+        {
+          "character": "meera",
+          "motion": "walk",
+          "emotion": "happy",
+          "from": [
+            180,
+            1100,
+            1.45
+          ],
+          "to": [
+            385,
+            1100,
+            1.45
+          ],
+          "arrive": 0.92
+        },
+        {
+          "character": "aarav",
+          "motion": "walk",
+          "emotion": "curious",
+          "from": [
+            345,
+            1100,
+            1.45
+          ],
+          "to": [
+            550,
+            1100,
+            1.45
+          ],
+          "arrive": 0.92
+        }
+      ],
+      "prop": {
+        "type": "lantern",
+        "owner": "meera",
+        "glow": [
+          0,
+          0
+        ]
+      },
+      "dialogue": [
+        {
+          "character": "meera",
+          "at": 1.4,
+          "max": 3.8,
+          "text": "देखो, जुगनू! वे बस्ती की ओर जा रहे हैं।"
+        },
+        {
+          "character": "aarav",
+          "at": 6.0,
+          "max": 3.4,
+          "text": "चलो, हम उनके पीछे चलते हैं!"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "duration": 10,
+      "location": "village",
+      "mood": "warm",
+      "weather": "fireflies",
+      "camera": {
+        "from": 1.0,
+        "to": 1.12,
+        "focus": [
+          360,
+          750
+        ]
+      },
+      "cast": [
+        {
+          "character": "meera",
+          "motion": "idle",
+          "emotion": "happy",
+          "from": [
+            245,
+            1110,
+            1.5
+          ],
+          "to": [
+            245,
+            1110,
+            1.5
+          ]
+        },
+        {
+          "character": "aarav",
+          "motion": "run",
+          "emotion": "happy",
+          "from": [
+            490,
+            1110,
+            1.5
+          ],
+          "to": [
+            535,
+            1030,
+            1.35
+          ],
+          "arrive": 0.32
+        }
+      ],
+      "prop": {
+        "type": "lantern",
+        "owner": "meera",
+        "glow": [
+          0,
+          0
+        ]
+      },
+      "dialogue": [
+        {
+          "character": "aarav",
+          "at": 1.7,
+          "max": 2.4,
+          "text": "वो रहा मेरा घर!"
+        },
+        {
+          "character": "meera",
+          "at": 4.6,
+          "max": 4.9,
+          "text": "कभी-कभी छोटी सी रोशनी भी रास्ता दिखा देती है।"
+        }
+      ]
+    }
+  ]
+}

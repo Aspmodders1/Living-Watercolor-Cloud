@@ -53,3 +53,6 @@ This edition can be run on a standard Linux GitHub Actions runner, so no local p
 The preset request is the full 12-second portrait demo. This is a limited renderer for one original scene, not a service that accepts arbitrary story prompts. Public repository contents (including committed narration/scene assets) are public, so do not commit private voices, scripts or credentials. Keep jobs small, respect GitHub Actions usage policies, and do not use this as an unlimited general-purpose compute farm.
 
 Cloud workflow is prepared; GitHub execution must be verified once a repository exists. The local CPU render has been tested.
+
+## V2 story renderer
+See [v2/README.md](v2/README.md) for the separate structured multi-scene story renderer and Hindi dialogue workflow. V1 remains available.
