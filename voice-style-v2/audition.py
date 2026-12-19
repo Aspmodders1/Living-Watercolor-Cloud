@@ -15,7 +15,7 @@ from prosody import measure
 RATE=24000
 MODELS={
  'svara-q8':('kenpath/svara-tts-v1','mradermacher/svara-tts-v1-GGUF','svara-tts-v1.Q8_0.gguf'),
- 'veena-q8':('maya-research/Veena','tensorblock/maya-research_Veena-GGUF','Veena-Q8_0.gguf')
+ 'veena-q8':('maya-research/Veena','Mungert/Veena-GGUF','Veena-q8_0.gguf')
 }
 CUES=('01','03','08','11')
 def natural_master(y,dst):
