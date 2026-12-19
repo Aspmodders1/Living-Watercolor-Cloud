@@ -56,3 +56,7 @@ Cloud workflow is prepared; GitHub execution must be verified once a repository 
 
 ## V2 story renderer
 See [v2/README.md](v2/README.md) for the separate structured multi-scene story renderer and Hindi dialogue workflow. V1 remains available.
+
+## V4 character engine
+
+See [character-engine/README.md](character-engine/README.md) for age/build/face/hair/wardrobe catalogs, seeded original characters and the CPU cloud character audition. The V3 renderer remains available.

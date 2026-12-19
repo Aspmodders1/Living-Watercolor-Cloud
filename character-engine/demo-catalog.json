@@ -1,0 +1,273 @@
+{
+  "format": "lwc-character-catalog-v1",
+  "profiles": {
+    "meera": {
+      "name": "मीरा",
+      "age": "teen",
+      "build": "slim",
+      "face": "heart",
+      "hair": "braid",
+      "eyes": "almond",
+      "nose": "button",
+      "brows": "soft",
+      "facial_hair": "none",
+      "skin": "#CF9B77",
+      "hair_color": "#403936",
+      "eye_color": "#46352C",
+      "accessories": [
+        "hairclip"
+      ],
+      "seed": 108,
+      "wardrobe": {
+        "default": {
+          "kind": "coat",
+          "primary": "#B66C50",
+          "secondary": "#557E79",
+          "bottom": "#586575",
+          "shoes": "#4C423B",
+          "neckwear": "scarf",
+          "pattern": "woven"
+        },
+        "rain": {
+          "kind": "jacket",
+          "primary": "#527E85",
+          "secondary": "#D8B474",
+          "bottom": "#6D7777",
+          "shoes": "#4C423B",
+          "neckwear": "scarf",
+          "pattern": "plain"
+        }
+      }
+    },
+    "aarav": {
+      "name": "आरव",
+      "age": "child",
+      "build": "average",
+      "face": "round",
+      "hair": "short",
+      "eyes": "round",
+      "nose": "button",
+      "brows": "thick",
+      "facial_hair": "none",
+      "skin": "#B98665",
+      "hair_color": "#403936",
+      "eye_color": "#4A3529",
+      "accessories": [],
+      "seed": 207,
+      "wardrobe": {
+        "default": {
+          "kind": "sweater",
+          "primary": "#6E8799",
+          "secondary": "#D2A05D",
+          "bottom": "#66625D",
+          "shoes": "#453D37",
+          "neckwear": "scarf",
+          "pattern": "stripe"
+        }
+      }
+    },
+    "tara": {
+      "name": "तारा",
+      "age": "child",
+      "build": "soft",
+      "face": "round",
+      "hair": "curly",
+      "eyes": "round",
+      "nose": "button",
+      "brows": "fine",
+      "facial_hair": "none",
+      "skin": "#E0B192",
+      "hair_color": "#664539",
+      "eye_color": "#6E5137",
+      "accessories": [
+        "freckles",
+        "hairclip"
+      ],
+      "seed": 312,
+      "wardrobe": {
+        "default": {
+          "kind": "dress",
+          "primary": "#D69A91",
+          "secondary": "#F0D1A4",
+          "bottom": "#A48576",
+          "shoes": "#644D49",
+          "neckwear": "none",
+          "pattern": "floral"
+        }
+      }
+    },
+    "kabir": {
+      "name": "कबीर",
+      "age": "teen",
+      "build": "broad",
+      "face": "square",
+      "hair": "side_part",
+      "eyes": "narrow",
+      "nose": "wide",
+      "brows": "straight",
+      "facial_hair": "none",
+      "skin": "#946343",
+      "hair_color": "#322B27",
+      "eye_color": "#453329",
+      "accessories": [
+        "square_glasses"
+      ],
+      "seed": 428,
+      "wardrobe": {
+        "default": {
+          "kind": "vest",
+          "primary": "#778D6C",
+          "secondary": "#E0CCAA",
+          "bottom": "#5B6773",
+          "shoes": "#504338",
+          "neckwear": "none",
+          "pattern": "checks"
+        }
+      }
+    },
+    "naina": {
+      "name": "नैना",
+      "age": "adult",
+      "build": "slim",
+      "face": "long",
+      "hair": "long",
+      "eyes": "almond",
+      "nose": "straight",
+      "brows": "fine",
+      "facial_hair": "none",
+      "skin": "#AF795F",
+      "hair_color": "#3D3030",
+      "eye_color": "#554038",
+      "accessories": [
+        "bindi",
+        "earrings"
+      ],
+      "seed": 536,
+      "wardrobe": {
+        "default": {
+          "kind": "kurta",
+          "primary": "#987C9D",
+          "secondary": "#D3AF78",
+          "bottom": "#6D6277",
+          "shoes": "#59423A",
+          "neckwear": "dupatta",
+          "pattern": "floral"
+        }
+      }
+    },
+    "dev": {
+      "name": "देव",
+      "age": "adult",
+      "build": "broad",
+      "face": "square",
+      "hair": "wavy",
+      "eyes": "narrow",
+      "nose": "wide",
+      "brows": "thick",
+      "facial_hair": "beard",
+      "skin": "#C79470",
+      "hair_color": "#423632",
+      "eye_color": "#4D352B",
+      "accessories": [],
+      "seed": 614,
+      "wardrobe": {
+        "default": {
+          "kind": "shirt",
+          "primary": "#608D9C",
+          "secondary": "#E8D3AD",
+          "bottom": "#726858",
+          "shoes": "#463E37",
+          "neckwear": "none",
+          "pattern": "checks"
+        }
+      }
+    },
+    "dadi": {
+      "name": "दादी",
+      "age": "elder",
+      "build": "soft",
+      "face": "oval",
+      "hair": "bun",
+      "eyes": "soft",
+      "nose": "arched",
+      "brows": "fine",
+      "facial_hair": "none",
+      "skin": "#BD8C70",
+      "hair_color": "#B8B1A2",
+      "eye_color": "#564238",
+      "accessories": [
+        "round_glasses",
+        "bindi",
+        "earrings"
+      ],
+      "seed": 721,
+      "wardrobe": {
+        "default": {
+          "kind": "sari",
+          "primary": "#A56D84",
+          "secondary": "#E7BC83",
+          "bottom": "#826078",
+          "shoes": "#644947",
+          "neckwear": "dupatta",
+          "pattern": "woven"
+        }
+      }
+    },
+    "dada": {
+      "name": "दादा",
+      "age": "elder",
+      "build": "slim",
+      "face": "diamond",
+      "hair": "bald",
+      "eyes": "soft",
+      "nose": "arched",
+      "brows": "thick",
+      "facial_hair": "moustache",
+      "skin": "#95674E",
+      "hair_color": "#B4ACA0",
+      "eye_color": "#533D31",
+      "accessories": [
+        "round_glasses"
+      ],
+      "seed": 832,
+      "wardrobe": {
+        "default": {
+          "kind": "kurta",
+          "primary": "#B49A70",
+          "secondary": "#E4CFB5",
+          "bottom": "#D0C0A7",
+          "shoes": "#51473C",
+          "neckwear": "scarf",
+          "pattern": "plain"
+        }
+      }
+    },
+    "ishan": {
+      "name": "ईशान",
+      "age": "adult",
+      "build": "average",
+      "face": "oval",
+      "hair": "bob",
+      "eyes": "almond",
+      "nose": "straight",
+      "brows": "soft",
+      "facial_hair": "stubble",
+      "skin": "#DDB191",
+      "hair_color": "#564239",
+      "eye_color": "#5D5437",
+      "accessories": [],
+      "seed": 945,
+      "wardrobe": {
+        "default": {
+          "kind": "jacket",
+          "primary": "#A3865E",
+          "secondary": "#E4C9A1",
+          "bottom": "#667A7A",
+          "shoes": "#59453D",
+          "neckwear": "none",
+          "pattern": "stripe"
+        }
+      }
+    }
+  }
+}

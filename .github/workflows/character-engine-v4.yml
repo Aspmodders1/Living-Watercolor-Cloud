@@ -1,0 +1,83 @@
+name: Living Watercolor V4 Character Engine
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Demo movie or a new seeded character preview'
+        type: choice
+        options: ['demo', 'character-preview']
+        default: 'demo'
+      width:
+        description: 'Demo portrait resolution width'
+        type: choice
+        options: ['360', '540', '720']
+        default: '540'
+      character_name:
+        description: 'Name for character-preview'
+        default: 'New character'
+      age:
+        description: 'Age group for character-preview'
+        type: choice
+        options: ['child', 'teen', 'adult', 'elder']
+        default: 'adult'
+      character_seed:
+        description: 'Integer seed (same seed + age gives same design)'
+        type: string
+        default: '2026'
+  push:
+    paths:
+      - 'character-engine/**'
+      - '.github/workflows/character-engine-v4.yml'
+permissions:
+  contents: read
+concurrency:
+  group: watercolor-character-engine
+  cancel-in-progress: false
+jobs:
+  character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install lightweight CPU dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install 'numpy>=1.24,<2' 'Pillow>=10' scipy
+      - name: Test character schema, deterministic rendering, retargeting, V3 regression
+        run: |
+          python -m unittest discover -s character-engine -p test_character.py -v
+          python -m unittest discover -s v3 -p test_performance.py -v
+          python -m unittest discover -s lip-sync -p test_lips.py -v
+          python -m unittest discover -s v2 -p test_story.py -v
+      - name: Render authentic Hindi speech and all nine performers
+        if: ${{ inputs.mode != 'character-preview' }}
+        env:
+          OUTPUT_WIDTH: ${{ inputs.width || '540' }}
+        run: |
+          python character-engine/render_cast.py --width "$OUTPUT_WIDTH" --out character-output
+          python verify.py character-output/character-engine-demo.mp4 --report character-output/video-QA.json
+      - name: Generate a custom profile and reference sheet
+        if: ${{ inputs.mode == 'character-preview' }}
+        env:
+          CUSTOM_NAME: ${{ inputs.character_name }}
+          CUSTOM_AGE: ${{ inputs.age }}
+          CUSTOM_SEED: ${{ inputs.character_seed }}
+        run: |
+          mkdir -p character-output
+          python character-engine/catalog.py --id custom --name "$CUSTOM_NAME" --seed "$CUSTOM_SEED" --age "$CUSTOM_AGE" --out character-output/custom-catalog.json
+          python character-engine/render_cast.py --catalog character-output/custom-catalog.json --sheet-only --out character-output
+      - name: Upload MP4, reference sheet and reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-watercolor-character-v4-${{ github.run_number }}
+          path: character-output
+          retention-days: 7
+          if-no-files-found: warn
