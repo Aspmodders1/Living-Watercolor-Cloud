@@ -51,7 +51,7 @@ with zipfile.ZipFile(io.BytesIO(blob)) as archive:
     q=json.loads(archive.read(next(n for n in archive.namelist() if n.endswith('plan-QA.json'))))
     assert not any(n.lower().endswith(('.mp4','.wav','.mp3','.webm')) for n in archive.namelist())
 roles=[[x['role'] for x in s['speech_plan']] for s in q['scenes']]
-assert q['engine']=='V8' and q['status']=='PASS' and q['narrator']['gender']=='male' and roles==[['narrator','character','narrator'],['narrator']],q
+assert q['engine']=='V9' and q['google_cast']['__narrator__']=='Charon' and q['google_cast']['tara']=='Kore' and q['status']=='PASS' and q['narrator']['gender']=='male' and roles==[['narrator','character','narrator'],['narrator']],q
 Path('mobile-probe-output').mkdir(exist_ok=True)
 Path('mobile-probe-output/live-dispatch-QA.json').write_text(json.dumps({'status':'PASS','dispatch_http_status':status,'job_id':jid,'run_id':rid,
     'mode':'plan-only','conclusion':'success','artifact_list':items,'token':'short-lived repository workflow token; never exported','video_rendered':False,'verified_engine':q['engine'],'verified_speech_roles':roles},indent=2))

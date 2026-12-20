@@ -28,6 +28,8 @@ with sync_playwright() as p:
     assert page.locator('#token').input_value()==''
     page.locator('#publicAck').check();page.locator('#mode').select_option('render-demo')
     assert page.locator('#launch').is_disabled()
+    page.locator('#mode').select_option('script-google')
+    assert page.locator('#launch').is_disabled()
     page.locator('#mode').select_option('plan-only')
     assert page.locator('#launch').is_enabled()
     page.locator('#narratorEmotion').select_option('रहस्य')
@@ -36,6 +38,10 @@ with sync_playwright() as p:
     page.locator('#narrationMode').select_option('intro')
     page.locator('#narratorVoice').select_option('female')
     page.locator('#script').fill('वाचन: बंद\nवाचक-आवाज़: पुरुष\nस्थान: बगीचा\nवाचक [रहस्य]: राम ने आहट सुनी।\nराम: कौन है?')
+    page.locator('#narratorGoogleVoice').select_option('Aoede')
+    page.locator('#actorGoogleVoice').select_option('Kore')
+    page.locator('#assignGoogleVoice').click()
+    assert 'गूगल-आवाज़: तारा, Kore' in page.locator('#script').input_value()
     page.locator('#launch').click()
     page.get_by_text('Download ZIP',exact=True).wait_for()
     assert page.locator('#artifacts a').get_attribute('href').endswith('/actions/runs/123/artifacts/456')
@@ -43,6 +49,8 @@ with sync_playwright() as p:
     script=json.loads(post[0][2])['inputs']['script']
     assert script.startswith('वाचन: intro\nवाचक-आवाज़: female\n')
     assert script.count('वाचन:')==script.count('वाचक-आवाज़:')==1
+    assert 'गूगल-वाचक: Aoede' in script
+    assert 'गूगल-आवाज़: तारा, Kore' in script
     assert 'वाचक [रहस्य]: राम ने आहट सुनी।' in script and 'राम: कौन है?' in script
     assert all('test-token-not-real' not in c[1] and 'test-token-not-real' not in (c[2] or '') for c in calls)
     assert page.evaluate("localStorage.length + sessionStorage.length")==0

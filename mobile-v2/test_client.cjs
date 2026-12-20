@@ -12,3 +12,5 @@ test('transport error does not automatically dispatch twice',async()=>{let n=0,c
 test('401 error never echoes token',async()=>{let c=client(async()=>fake(401,{message:'x-sensitive'}),'x-sensitive');await assert.rejects(c.connect(),e=>!e.message.includes('x-sensitive'))});
 test('disconnect wipes credential and prevents requests',async()=>{let calls=0,c=client(async()=>{calls++;return fake(200)},'x');c.disconnect();await assert.rejects(c.connect());assert.equal(calls,0)});
 test('script limit and invalid numeric IDs',async()=>{assert.throws(()=>validate({...input,script:'x'.repeat(50001)}));let c=client(async()=>fake(200),'x');await assert.rejects(c.status('1/../2'))});
+
+test('Google render mode is valid and requires script',()=>{assert.equal(validate({...input,mode:'script-google'}).mode,'script-google');assert.throws(()=>validate({...input,mode:'script-google',script:''}))});

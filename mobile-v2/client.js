@@ -3,13 +3,13 @@
 const API='https://api.github.com/repos/Aspmodders1/Living-Watercolor-Cloud';
 const WEB='https://github.com/Aspmodders1/Living-Watercolor-Cloud';
 const WORKFLOW='studio-mobile-v2.yml';
-const MODES=new Set(['plan-only','motion-qa','render-demo','script-cached','script-neural']);
+const MODES=new Set(['plan-only','motion-qa','render-demo','script-cached','script-neural','script-google']);
 const RUN_TITLE='LWC mobile ';
 const idcheck=(id)=>{if(!/^\d+$/.test(String(id)))throw new Error('Invalid run ID');return String(id);};
 function validate(input){
  const mode=String(input.mode),width=String(input.width),samples=String(input.samples),script=String(input.script||''),job_id=String(input.job_id);
  if(!MODES.has(mode)||!['360','540','720'].includes(width)||!['1','2'].includes(samples)||!/^[-_a-zA-Z0-9]{8,80}$/.test(job_id))throw new Error('Invalid render request');
- if(['plan-only','script-cached','script-neural'].includes(mode)&&!script.trim())throw new Error('स्क्रिप्ट लिखें।');
+ if(['plan-only','script-cached','script-neural','script-google'].includes(mode)&&!script.trim())throw new Error('स्क्रिप्ट लिखें।');
  if(new TextEncoder().encode(script).length>50000)throw new Error('Script 50 KB से अधिक है; छोटे हिस्सों में बाँटें।');
  return {mode,width,samples,script,job_id};
 }
