@@ -15,6 +15,11 @@ CHAR_WORLD_SCALE=.64
 BASE_X=360-496*CHAR_WORLD_SCALE
 BASE_Y=1116-1525*CHAR_WORLD_SCALE
 
+def load_asset(name):
+    path=ROOT/'assets'/f'{name}.png'
+    if not path.exists():path=path.with_suffix('.webp')
+    return Image.open(path)
+
 def ease(x):
     x=max(0,min(1,x));return x*x*(3-2*x)
 def smooth(lo,hi,x):return ease((x-lo)/(hi-lo))
@@ -161,7 +166,7 @@ def write_score(path):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--preview',action='store_true');a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=True)
-    asset=Image.open(ROOT/'assets/character.png').convert('RGBA');bg=cover(Image.open(ROOT/'assets/courtyard.png').convert('RGB'))
+    asset=load_asset('character').convert('RGBA');bg=cover(load_asset('courtyard').convert('RGB'))
     assert asset.size==(1024,1536)
     preview_times=(0.65,1.7,3.75,4.55,6.9,7.78,8.95,9.52)
     if a.preview:

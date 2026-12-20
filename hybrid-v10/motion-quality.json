@@ -1,0 +1,8 @@
+{
+  "frames_sampled": 450,
+  "max_bone_length_error": 3.979039320256561e-13,
+  "max_ankle_target_error": 2.2737367544323206e-13,
+  "max_planted_ankle_drift_per_frame": 0.0,
+  "run_airborne_frames": 16,
+  "walk_airborne_frames": 0
+}

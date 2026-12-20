@@ -18,3 +18,14 @@ Output: 10-second, H.264/AAC, 720x1280, 30 FPS MP4 (plus a technical rig descrip
 
 ## Scope and next work
 This specific proof of concept uses a single fixed pose and manually calibrated landmarks. It does NOT yet support walking/crossed arms/turning, full facial viseme art, multi-character interaction, changed clothing or general screenplay input. The visual test has no spoken dialog. For V10 production, add consistent turnaround/pose sheets, independently articulated limbs and facial mouth/eyelid assets, then connect the existing V9 Google voice and phoneme alignment. Keep V9 and Priya-Payal Part 1 unmodified. Do not render Part 2 until expressly requested.
+
+## Articulated motion prototype (December 21)
+The new `articulated_rig.py` separates original RGBA character art into a continuous triangular texture skin, with independently solved hip/knee/ankle and shoulder/elbow/wrist chains. A 15-second 720×1280/30fps H.264 test demonstrates walk, run, sit/stand, wave and subtle face deformation. The time-based pose generator uses stance/swing, foot placement in stage coordinates, contact constraints, a brief airborne running phase, and seated foreshortening. It preserves painted pixels rather than replacing the character with a vector mannequin. The same high-resolution painted source is provided as PNG in the asset package and quality-96 WebP in Git for practical repository storage.
+
+```sh
+python -m pip install Pillow numpy
+python test_articulated_rig.py
+python articulated_rig.py --out output
+```
+
+The dedicated GitHub Actions workflow builds and tests the motion demo without voice keys or paid video-generation services. The source character outfit is an original kurta-and-salwar test design; it is not a replacement for the established series cast. This remains a frontal 2-D prototype: true side/back turnarounds, natural 3-D depth cues, feet/toe rolling, hand/finger shape changes, stronger expressive mouth artwork, phoneme-level dialogue retargeting, and two-person interaction are outstanding. Not a production-quality gate for a story release. V9, Part 1 and Part 2 remain untouched.
