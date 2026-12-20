@@ -1,0 +1,52 @@
+name: Living Watercolor V6 Motion QA (no video)
+on:
+  push:
+    paths:
+      - 'motion-v6/**'
+      - '.github/workflows/motion-v6-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: watercolor-motion-v6-qa
+  cancel-in-progress: false
+jobs:
+  motion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install lightweight motion QA runtime
+        run: python -m pip install 'numpy>=1.24,<2' 'Pillow>=10' scipy
+      - name: Body motion and stable engine regression tests
+        run: |
+          python -m unittest discover -s motion-v6 -p test_motion.py -v
+          python -m unittest discover -s studio -p test_studio.py -v
+          python -m unittest discover -s character-engine -p test_character.py -v
+          python -m unittest discover -s v3 -p test_performance.py -v
+          python -m unittest discover -s lip-sync -p test_lips.py -v
+          python -m unittest discover -s v2 -p test_story.py -v
+      - name: Dense motion, contact, collision and voice-isolation QA (still poses only)
+        run: python motion-v6/qa_motion.py --out motion-output --stills
+      - name: Ensure no movie or audio was rendered
+        run: |
+          test -f motion-output/V6-motion-QA.json
+          if find motion-output -type f \( -name '*.mp4' -o -name '*.wav' -o -name '*.mp3' \) | grep -q .; then
+            echo "Motion-only QA must not render any audio/video"
+            exit 1
+          fi
+      - name: Upload verified numerical reports and stills
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-watercolor-v6-motion-qa-${{ github.run_number }}
+          path: motion-output
+          retention-days: 7
+          if-no-files-found: warn
