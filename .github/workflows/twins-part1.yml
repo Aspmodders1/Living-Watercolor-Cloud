@@ -1,0 +1,81 @@
+name: Priya Payal Part 1 — Hindi Cinema
+on:
+  push:
+    paths:
+      - 'series-part1/**'
+      - '.github/workflows/twins-part1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v9-google-cache-and-render
+  cancel-in-progress: false
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .lwc-google-cache
+          key: lwc-google-v9-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            lwc-google-v9-
+      - name: Install audio, acoustic alignment and video
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1 espeak-ng libespeak-ng1 fonts-dejavu-core
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'numpy>=1.24,<2' scipy Pillow 'transformers>=4.48,<5' 'huggingface-hub>=0.28,<1' 'faster-whisper>=1.1,<2' phonemizer
+      - name: V9 cache and casting tests
+        run: |
+          python -m unittest discover -s production-v9 -p test_google_provider.py -v
+          python -m unittest discover -s storytelling-v8 -p test_storytelling.py -v
+          python -m unittest discover -s lip-sync -p test_lips.py -v
+      - name: Real Google phoneme alignment, natural motion and video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python series-part1/render_episode.py --out episode-output --width 720 --max-new 12
+      - name: Independently verify complete video
+        run: |
+          python verify.py episode-output/Priya-Payal-Part-1.mp4 --report episode-output/video-QA.json
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('episode-output')
+          a=json.loads((p/'studio-QA.json').read_text());b=json.loads((p/'V9-lip-sync-QA.json').read_text())
+          assert a['status']=='PASS' and a['engine']=='V9' and a['voice_provider']=='google'
+          assert a['identity_continuity'] and a['speaker_isolation_pass'] and b['status']=='PASS'
+          assert a['shared_body_rig']['heads']==2 and a['shared_body_rig']['torsos']==1
+          assert a['shared_body_rig']['arms']==2 and a['shared_body_rig']['legs']==2
+          print('Episode duration:',a['duration_s'])
+          assert all(q['overlap_samples']==0 for q in a['speech_QA'])
+          assert all(not x['missing'] for x in a['phoneme_coverage'])
+          PY
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.lwc-google-cache/*.json') != ''
+        with:
+          path: .lwc-google-cache
+          key: lwc-google-v9-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: priya-payal-part1-${{ github.run_number }}
+          path: |
+            episode-output/*.mp4
+            episode-output/*.json
+            episode-output/*.png
+            episode-output/*.srt
+            series-part1/story-hi.txt
+            episode-output/voices/voice-QA.json
+            episode-output/voices/alignment-preflight.json
+          retention-days: 7
+          if-no-files-found: warn
