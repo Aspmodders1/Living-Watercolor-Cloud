@@ -9,7 +9,9 @@ from google_provider import parse_google_script,generate_alignment
 from storytelling import validate_story,role
 from speech_clock import schedule
 from story import compile_chapter,dump,read_json
+import render_v8
 from render_v8 import render
+from PIL import Image
 from scene_bridge import SpeakerTimeline
 from natural_motion import NaturalDirector
 from collision import preflight
@@ -53,6 +55,24 @@ def actual_lip_qa(raw,catalog,alignment,out):
     print('V9 LIP QA',json.dumps({'status':rep['status'],'counts':counts,'phonemes':all_phones},ensure_ascii=False),flush=True)
     if not passed:raise RuntimeError('Actual Google lip-sync QA failed')
     return rep
+def scene_lighting(im,sc,t):
+    # Grade the complete stage, including actors, so lighting matches the story.
+    # No timed geometry changes or resampling; lip-sync and identity stay intact.
+    when=sc.get('time_of_day','day')
+    if when=='day':return _original_lighting(im,sc,t)
+    a=np.asarray(im,dtype=np.float32)
+    h,w=a.shape[:2];yy,xx=np.mgrid[0:h,0:w]
+    if when=='night':
+        light=np.clip(1-.22*((xx/w-.62)**2+(yy/h-.43)**2),.72,1.)[:,:,None]
+        graded=a*np.array([.51,.65,.82],dtype=np.float32)[None,None,:]*light+np.array([7.,12.,24.])
+    elif when=='morning':
+        light=np.clip(.94+.10*(1-yy/h),.94,1.04)[:,:,None]
+        graded=a*np.array([1.05,1.015,.94],dtype=np.float32)[None,None,:]*light+np.array([6.,3.,0.])
+    else:
+        graded=a*np.array([.94,.78,.67],dtype=np.float32)[None,None,:]+np.array([15.,8.,5.])
+    im.paste(Image.fromarray(np.uint8(np.clip(graded,0,255))))
+_original_lighting=render_v8.lighting
+
 def produce(raw,catalog,out,width,samples,max_new=8,alignment_only=False):
     out.mkdir(parents=True,exist_ok=True)
     source=read_json(ROOT/'character-engine/demo-alignment.json')
@@ -60,9 +80,11 @@ def produce(raw,catalog,out,width,samples,max_new=8,alignment_only=False):
     dump(out/'alignment.json',alignment)
     actual_lip_qa(raw,catalog,alignment,out)
     if alignment_only:return
-    render(raw,catalog,alignment,out,width,samples)
+    render_v8.lighting=scene_lighting
+    try:render(raw,catalog,alignment,out,width,samples)
+    finally:render_v8.lighting=_original_lighting
     target=out/'Living-Watercolor-Studio-V9.mp4';(out/'Living-Watercolor-Studio-V8.mp4').replace(target)
-    report=read_json(out/'studio-QA.json');report.update(engine='V9',voice_provider='google',voice_model=alignment['voice_model'],google_cast=raw['google_cast'],lip_sync_QA='PASS',renderer='V8 cinema core')
+    report=read_json(out/'studio-QA.json');report.update(engine='V9',voice_provider='google',voice_model=alignment['voice_model'],google_cast=raw['google_cast'],lip_sync_QA='PASS',renderer='V8 cinema core',scene_lighting=[{'scene':s['id'],'time_of_day':s.get('time_of_day','day')} for s in raw['scenes']])
     dump(out/'studio-QA.json',report)
     print('V9 RENDER COMPLETE',target,report['duration_s'],report['status'],flush=True)
 def main():

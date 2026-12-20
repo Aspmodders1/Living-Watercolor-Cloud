@@ -23,10 +23,17 @@ MASTER_RECIPE='natural-master-v2-24k-pcm16'
 DEMO_CACHE=ROOT/'voice-assets/google-v9-demo'
 
 def parse_google_script(text,**kwargs):
-    lines=[];explicit={};nar=None;has_mode=False
+    lines=[];explicit={};nar=None;has_mode=False;times={};scene_index=-1
     for line in text.splitlines():
         if ':' not in line:lines.append(line);continue
         k,v=(s.strip() for s in line.split(':',1));key=canonical(k)
+        if key in ('स्थान','scene'):scene_index+=1
+        if key in ('समय','time-of-day'):
+            if scene_index<0:raise ValueError('Time of day must follow an explicit स्थान: scene')
+            value={'रात':'night','सुबह':'morning','दिन':'day','शाम':'evening','night':'night','morning':'morning','day':'day','evening':'evening'}.get(canonical(v))
+            if value is None:raise ValueError('Time of day: रात / सुबह / दिन / शाम')
+            if scene_index in times and times[scene_index]!=value:raise ValueError('Conflicting scene time of day')
+            times[scene_index]=value;continue
         if key in ('गूगल-वाचक','google-narrator'):
             if nar is not None and nar!=v:raise ValueError('Conflicting narrator voice selections')
             nar=v;continue
@@ -40,6 +47,7 @@ def parse_google_script(text,**kwargs):
         lines.append(line)
     if not has_mode:lines.insert(0,'वाचन: चालू')
     raw,cat=parse_script('\n'.join(lines),**kwargs)
+    for i,value in times.items():raw['scenes'][i]['time_of_day']=value
     profiles=cat['profiles'];names={canonical(p['name']):k for k,p in profiles.items()};names.update({canonical(k):k for k in profiles})
     spoken=list(dict.fromkeys(q['character'] for s in raw['scenes'] for q in cues(s)))
     mapping={};used=set()

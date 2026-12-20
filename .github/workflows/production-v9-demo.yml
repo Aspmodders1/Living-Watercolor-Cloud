@@ -45,7 +45,7 @@ jobs:
       - name: Real Google phoneme alignment, natural motion and video
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python production-v9/render_google.py --out v9-output --width 360 --samples 1 --max-new 4
+        run: python production-v9/render_google.py --out v9-output --width 360 --samples 1 --max-new 0
       - name: Independently verify complete video
         run: |
           python verify.py v9-output/Living-Watercolor-Studio-V9.mp4 --report v9-output/video-QA.json

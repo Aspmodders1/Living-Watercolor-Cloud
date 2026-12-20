@@ -11,6 +11,9 @@ class Tests(unittest.TestCase):
     def test_distinct_named_voices(self):
         r,_=parse_google_script('वाचक: उसने कहा।\nतारा: हाँ।\nमीरा: ठीक है।')
         self.assertEqual(len(set(r['google_cast'].values())),3)
+    def test_scene_time_of_day(self):
+        self.assertEqual([s.get('time_of_day') for s in self.raw['scenes']],['night','night','night','morning'])
+        with self.assertRaises(ValueError):parse_google_script('स्थान: कमरा\nसमय: invalid\nराम: हाँ।')
     def test_duplicate_voice(self):
         with self.assertRaises(ValueError):parse_google_script('गूगल-वाचक: Kore\nगूगल-आवाज़: तारा, Kore\nवाचक: उसने कहा।\nतारा: हाँ।')
     def test_cache_four(self):
