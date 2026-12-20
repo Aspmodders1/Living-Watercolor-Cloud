@@ -1,0 +1,65 @@
+{
+  "spec": {
+    "format": "lwc-google-pcm-cache-v1",
+    "master_recipe": "natural-master-v2-24k-pcm16",
+    "character": "__narrator__",
+    "role": "narrator",
+    "text": "आधी रात को तारा ने दरवाज़े पर एक आहट सुनी।",
+    "emotion": "suspense",
+    "voice": "Charon",
+    "model": "gemini-3.8-flash-tts",
+    "request": {
+      "model": "gemini-3.8-flash-tts",
+      "input": [
+        {
+          "type": "user_input",
+          "content": [
+            {
+              "type": "text",
+              "text": "आधी रात को तारा ने दरवाज़े पर एक आहट सुनी।",
+              "annotations": [
+                {
+                  "type": "speech_metadata",
+                  "style": "A native Hindi speaker from India. Speak only the supplied Hindi words, clearly and naturally. Preserve all words and punctuation; no extra speech or music. A professional storyteller addressing the listener. Intimate, suspenseful storyteller; restrained intrigue and a natural rising question, not exaggerated."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "response_format": {
+        "type": "audio"
+      },
+      "generation_config": {
+        "speech_config": [
+          {
+            "voice": "Charon"
+          }
+        ]
+      }
+    }
+  },
+  "sha256": "7c648548fbea678c6c9479f03aac01f01a3c0d8da90ae63e593ed7c4b32c84dc",
+  "samples": 96480,
+  "recognition_pass": true,
+  "quality": {
+    "sample_rate": 24000,
+    "duration_s": 4.02,
+    "peak_dbfs": -5.51,
+    "rms_dbfs": -19.5,
+    "clipped_samples": 0,
+    "active_fraction": 0.701,
+    "rms_range_db": 17.55,
+    "leading_silence_s": 0.0,
+    "trailing_silence_s": 0.2,
+    "gain_db": -1.196,
+    "technical_pass": true,
+    "recognition": {
+      "transcript": "आधी रात को तारा ने दरवाजे पर एक आहट सुनी.",
+      "devanagari_share": 1.0,
+      "cer": 0.0312,
+      "wer": 0.1
+    },
+    "attempt": 1
+  }
+}

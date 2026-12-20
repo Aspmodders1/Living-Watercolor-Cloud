@@ -1,0 +1,65 @@
+{
+  "spec": {
+    "format": "lwc-google-pcm-cache-v1",
+    "master_recipe": "natural-master-v2-24k-pcm16",
+    "character": "__narrator__",
+    "role": "narrator",
+    "text": "दरवाज़ा खोला, तो सामने उसका छोटा भाई खड़ा था।",
+    "emotion": "emotional",
+    "voice": "Charon",
+    "model": "gemini-3.8-flash-tts",
+    "request": {
+      "model": "gemini-3.8-flash-tts",
+      "input": [
+        {
+          "type": "user_input",
+          "content": [
+            {
+              "type": "text",
+              "text": "दरवाज़ा खोला, तो सामने उसका छोटा भाई खड़ा था।",
+              "annotations": [
+                {
+                  "type": "speech_metadata",
+                  "style": "A native Hindi speaker from India. Speak only the supplied Hindi words, clearly and naturally. Preserve all words and punctuation; no extra speech or music. A professional storyteller addressing the listener. Tender and moved, a warm sympathetic tone, gently slower without stretching syllables."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "response_format": {
+        "type": "audio"
+      },
+      "generation_config": {
+        "speech_config": [
+          {
+            "voice": "Charon"
+          }
+        ]
+      }
+    }
+  },
+  "sha256": "766c4614a8c2694704472f79cda81331fb658a5e5750dd265206c5043bf10e70",
+  "samples": 88560,
+  "recognition_pass": true,
+  "quality": {
+    "sample_rate": 24000,
+    "duration_s": 3.69,
+    "peak_dbfs": -3.23,
+    "rms_dbfs": -19.5,
+    "clipped_samples": 0,
+    "active_fraction": 0.734,
+    "rms_range_db": 16.81,
+    "leading_silence_s": 0.0,
+    "trailing_silence_s": 0.08,
+    "gain_db": -1.315,
+    "technical_pass": true,
+    "recognition": {
+      "transcript": "दर्वाजा खोला तो सामने उसका छोटा भाई खड़ा था।",
+      "devanagari_share": 1.0,
+      "cer": 0.0571,
+      "wer": 0.1111
+    },
+    "attempt": 1
+  }
+}

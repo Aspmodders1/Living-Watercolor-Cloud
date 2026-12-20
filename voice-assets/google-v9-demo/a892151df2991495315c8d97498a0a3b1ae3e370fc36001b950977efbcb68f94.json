@@ -1,0 +1,65 @@
+{
+  "spec": {
+    "format": "lwc-google-pcm-cache-v1",
+    "master_recipe": "natural-master-v2-24k-pcm16",
+    "character": "tara",
+    "role": "character",
+    "text": "कौन है? इतनी रात को?",
+    "emotion": "worried",
+    "voice": "Kore",
+    "model": "gemini-3.8-flash-tts",
+    "request": {
+      "model": "gemini-3.8-flash-tts",
+      "input": [
+        {
+          "type": "user_input",
+          "content": [
+            {
+              "type": "text",
+              "text": "कौन है? इतनी रात को?",
+              "annotations": [
+                {
+                  "type": "speech_metadata",
+                  "style": "A native Hindi speaker from India. Speak only the supplied Hindi words, clearly and naturally. Preserve all words and punctuation; no extra speech or music. Act as the story character, not a narrator. Genuinely worried and questioning. Brief pause after the first question, then natural urgency."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "response_format": {
+        "type": "audio"
+      },
+      "generation_config": {
+        "speech_config": [
+          {
+            "voice": "Kore"
+          }
+        ]
+      }
+    }
+  },
+  "sha256": "634d2b543dbc4cbaa1c158451f37699f5d0a7ab162e2674a476e9e0f946522ea",
+  "samples": 46560,
+  "recognition_pass": true,
+  "quality": {
+    "sample_rate": 24000,
+    "duration_s": 1.94,
+    "peak_dbfs": -4.56,
+    "rms_dbfs": -19.5,
+    "clipped_samples": 0,
+    "active_fraction": 0.495,
+    "rms_range_db": 16.66,
+    "leading_silence_s": 0.1,
+    "trailing_silence_s": 0.02,
+    "gain_db": -2.986,
+    "technical_pass": true,
+    "recognition": {
+      "transcript": "कौन है इतनी रात को?",
+      "devanagari_share": 1.0,
+      "cer": 0.0,
+      "wer": 0.0
+    },
+    "attempt": 1
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "spec": {
+    "format": "lwc-google-pcm-cache-v1",
+    "master_recipe": "natural-master-v2-24k-pcm16",
+    "character": "__narrator__",
+    "role": "narrator",
+    "text": "तारा ने उसे गले लगा लिया। अब दोनों सुरक्षित थे।",
+    "emotion": "happy",
+    "voice": "Charon",
+    "model": "gemini-3.8-flash-tts",
+    "request": {
+      "model": "gemini-3.8-flash-tts",
+      "input": [
+        {
+          "type": "user_input",
+          "content": [
+            {
+              "type": "text",
+              "text": "तारा ने उसे गले लगा लिया। अब दोनों सुरक्षित थे।",
+              "annotations": [
+                {
+                  "type": "speech_metadata",
+                  "style": "A native Hindi speaker from India. Speak only the supplied Hindi words, clearly and naturally. Preserve all words and punctuation; no extra speech or music. A professional storyteller addressing the listener. Warm relief and gentle happiness, a tiny smile audible in the voice."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "response_format": {
+        "type": "audio"
+      },
+      "generation_config": {
+        "speech_config": [
+          {
+            "voice": "Charon"
+          }
+        ]
+      }
+    }
+  },
+  "sha256": "fec73a78397297e30c549a78e0907788a3c595929aa245ac7ba33aadcbc86de0",
+  "samples": 87840,
+  "recognition_pass": true,
+  "quality": {
+    "sample_rate": 24000,
+    "duration_s": 3.66,
+    "peak_dbfs": -1.85,
+    "rms_dbfs": -19.5,
+    "clipped_samples": 0,
+    "active_fraction": 0.667,
+    "rms_range_db": 16.82,
+    "leading_silence_s": 0.0,
+    "trailing_silence_s": 0.2,
+    "gain_db": -0.077,
+    "technical_pass": true,
+    "recognition": {
+      "transcript": "तारा ने उसे गले लगा लिया, अब दोनों सुरक्षित थे।",
+      "devanagari_share": 1.0,
+      "cer": 0.0,
+      "wer": 0.0
+    },
+    "attempt": 1
+  }
+}
