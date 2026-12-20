@@ -30,10 +30,20 @@ with sync_playwright() as p:
     assert page.locator('#launch').is_disabled()
     page.locator('#mode').select_option('plan-only')
     assert page.locator('#launch').is_enabled()
+    page.locator('#narratorEmotion').select_option('रहस्य')
+    page.locator('#addNarrator').click()
+    assert 'वाचक [रहस्य]:' in page.locator('#script').input_value()
+    page.locator('#narrationMode').select_option('intro')
+    page.locator('#narratorVoice').select_option('female')
+    page.locator('#script').fill('वाचन: बंद\nवाचक-आवाज़: पुरुष\nस्थान: बगीचा\nवाचक [रहस्य]: राम ने आहट सुनी।\nराम: कौन है?')
     page.locator('#launch').click()
     page.get_by_text('Download ZIP',exact=True).wait_for()
     assert page.locator('#artifacts a').get_attribute('href').endswith('/actions/runs/123/artifacts/456')
     post=[c for c in calls if c[0]=='POST'];assert len(post)==1 and json.loads(post[0][2])['inputs']['mode']=='plan-only'
+    script=json.loads(post[0][2])['inputs']['script']
+    assert script.startswith('वाचन: intro\nवाचक-आवाज़: female\n')
+    assert script.count('वाचन:')==script.count('वाचक-आवाज़:')==1
+    assert 'वाचक [रहस्य]: राम ने आहट सुनी।' in script and 'राम: कौन है?' in script
     assert all('test-token-not-real' not in c[1] and 'test-token-not-real' not in (c[2] or '') for c in calls)
     assert page.evaluate("localStorage.length + sessionStorage.length")==0
     page.screenshot(path='/tmp/lwc-mobile-v2-ui.png',full_page=True)

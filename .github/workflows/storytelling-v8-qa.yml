@@ -1,0 +1,49 @@
+name: Living Watercolor V8 Narration QA (no video)
+on:
+  push:
+    paths:
+      - 'storytelling-v8/**'
+      - '.github/workflows/storytelling-v8-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  narrator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Lightweight dependencies
+        run: python -m pip install 'numpy>=1.24,<2' 'Pillow>=10' scipy
+      - name: Narrator and regression tests
+        run: |
+          python -m unittest discover -s storytelling-v8 -p test_storytelling.py -v
+          python -m unittest discover -s cinema-v7 -p test_cinema.py -v
+          python -m unittest discover -s motion-v6 -p test_motion.py -v
+          python -m unittest discover -s studio -p test_studio.py -v
+          python -m unittest discover -s lip-sync -p test_lips.py -v
+      - name: Actual PCM clock, body and mouth-state QA
+        run: python storytelling-v8/qa_storytelling.py --out narration-output
+      - name: Verify media was not generated
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('narration-output')
+          q=json.loads((p/'V8-storytelling-QA.json').read_text())
+          assert q['status']=='PASS' and not q['video_rendered'] and not q['audio_file_rendered'] and not q['fresh_voice_generated']
+          assert not any(x.suffix.lower() in ('.mp4','.wav','.mp3','.mkv','.webm','.aac','.flac') for x in p.rglob('*'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watercolor-v8-narration-qa-${{ github.run_number }}
+          path: narration-output
+          retention-days: 7
+          if-no-files-found: warn

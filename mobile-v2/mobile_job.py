@@ -2,12 +2,14 @@
 import argparse,json,os,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-sys.path[:0]=[str(ROOT/'cinema-v7'),str(ROOT/'motion-v6'),str(ROOT/'studio'),str(ROOT/'character-engine'),str(ROOT/'v3'),str(ROOT/'lip-sync'),str(ROOT/'v2'),str(ROOT/'voice-lab'),str(ROOT)]
-from story import cache_alignment,validate_story,compile_chapter,read_json,dump
+sys.path[:0]=[str(ROOT/'storytelling-v8'),str(ROOT/'cinema-v7'),str(ROOT/'motion-v6'),str(ROOT/'studio'),str(ROOT/'character-engine'),str(ROOT/'v3'),str(ROOT/'lip-sync'),str(ROOT/'v2'),str(ROOT/'voice-lab'),str(ROOT)]
+from story import compile_chapter,read_json,dump
+from storytelling import parse_script,validate_story
+from speech_clock import proposed
+from voice_v8 import cache_alignment
 from natural_motion import NaturalDirector
 from collision import preflight
-from render_v7 import render
-from screenplay import parse_script
+from render_v8 import render
 from continuity import Continuity
 from framing import CameraTrack
 from transitions import choose
@@ -37,14 +39,15 @@ def main():
                     d=NaturalDirector(sc,[],cfg['characters'],cfg['seed']);preflight(sc,d)
                     ledger.check(sc);camera=CameraTrack(sc,d,hz=16);qa=camera.audit(hz=24)
                     if qa['status']!='PASS':raise ValueError('Camera preflight failed: '+sc['id'])
-                    edit=choose(previous,sc);previous=sc
+                    speech=proposed(sc,sc['profiles'])
+                    edit=choose(previous,{**sc,'rows':[{'local_start':x['estimated_start_sample']/24000} for x in speech]});previous=sc
                     shots.append({'id':sc['id'],'duration':sc['duration'],'characters':list(sc['profiles']),'hug_fits':[h.fit_report for h in d.hugs],
-                                  'camera':qa,'transition':edit,'sound_event_plan':event_plan(sc,d)})
+                                  'camera':qa,'transition':edit,'sound_event_plan':event_plan(sc,d),'speech_plan':speech})
             dump(out/'continuity-QA.json',ledger.report())
-            dump(out/'plan-QA.json',{'status':'PASS','engine':'V7','mode':'plan-only','scenes':shots,'video_rendered':False,'audio_generated':False})
+            dump(out/'plan-QA.json',{'status':'PASS','engine':'V8','narrator':raw.get('narrator',{'mode':'off'}),'timing':'estimated; render uses actual PCM sample lengths','mode':'plan-only','scenes':shots,'video_rendered':False,'audio_generated':False})
             return
         if mode=='script-neural':
-            from speech import generate_alignment
+            from voice_v8 import generate_alignment
             al=generate_alignment(raw,out/'voices',al)
         else:al=cache_alignment(raw,al)
         dump(out/'alignment.json',al)
