@@ -1,0 +1,58 @@
+name: V8 Hindi Narrator Audio Demo
+on:
+  push:
+    paths:
+      - 'narrator-audition/**'
+      - '.github/workflows/narrator-audition-v8.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v8-narrator-audition
+  cancel-in-progress: false
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'voice-style-v3/requirements.txt'
+      - name: Install neural audio runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r voice-style-v3/requirements.txt Pillow
+          CMAKE_BUILD_PARALLEL_LEVEL=4 python -m pip install llama-cpp-python==0.3.16 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+      - name: Generate fresh Hindi narrator and character voices (audio only)
+        run: python narrator-audition/demo.py --out narrator-demo-output
+      - name: Verify demo
+        run: |
+          python - <<'PY'
+          import pathlib,json
+          p=pathlib.Path('narrator-demo-output')
+          q=json.loads((p/'V8-audio-demo-QA.json').read_text())
+          assert q['fresh_voice_generated'] and not q['video_rendered']
+          assert q['clock']['overlap_samples']==0 and q['clock']['speech_cues']==5 and q['soundstage']['status']=='PASS'
+          assert all((p/f).stat().st_size>1000 for f in ['Living-Watercolor-V8-Voice-Only.mp3','Living-Watercolor-V8-Narrator-Demo.mp3'])
+          assert not any(f.suffix in ('.mp4','.webm','.mkv') for f in p.rglob('*'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v8-narrator-audio-demo-${{ github.run_number }}
+          path: |
+            narrator-demo-output/*.mp3
+            narrator-demo-output/*.json
+            narrator-demo-output/script.txt
+          retention-days: 7
+          if-no-files-found: warn
