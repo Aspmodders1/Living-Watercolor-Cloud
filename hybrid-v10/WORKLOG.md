@@ -14,3 +14,6 @@ Previous overnight scheduled research did not implement a new renderer or write 
 
 ## Visual QA limitations
 The front-facing raster cannot convincingly represent side and rear views, all hands/fingers, full-weight physical sitting or professional full-body acting; front-projected locomotion remains stylized. Tight bends can still crease the painted texture and face motion is mild. Geometry correctness is not an objective 90% visual-quality score. No new Hindi recording, V10 phoneme retargeting or two-character hug/contact validation yet. Do not merge into main or generate Part 2 until explicitly instructed.
+
+## Expression follow-up
+The first cloud run (50696169478) completed successfully, including automated tests, full 15-second video render, decode and artifact upload. The facial follow-up adds six named expression profiles, blink compression, bounded eye gaze, independently controlled inner and outer eyebrows, cheeks and lip corners. All three face-specific tests plus the four legacy and five articulated tests pass locally. Visual QA of the eight face states shows clear concern/sadness/anger differences; the original closed-mouth smile remains slightly visible in neutral and blink retains a small residual highlight. These are not a complete viseme or full-emotion library. An explicit seven-second silent close-up test is included in the workflow.

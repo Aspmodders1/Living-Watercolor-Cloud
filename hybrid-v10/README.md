@@ -29,3 +29,6 @@ python articulated_rig.py --out output
 ```
 
 The dedicated GitHub Actions workflow builds and tests the motion demo without voice keys or paid video-generation services. The source character outfit is an original kurta-and-salwar test design; it is not a replacement for the established series cast. This remains a frontal 2-D prototype: true side/back turnarounds, natural 3-D depth cues, feet/toe rolling, hand/finger shape changes, stronger expressive mouth artwork, phoneme-level dialogue retargeting, and two-person interaction are outstanding. Not a production-quality gate for a story release. V9, Part 1 and Part 2 remain untouched.
+
+### Facial expression controls
+`expression_rig.py` adds a reusable calibrated face deformation model: neutral, happiness, concern, sadness, anger, and alertness, with interpolated brow/lip/cheek controls, gaze and eyelid closure. Run `python test_expression_rig.py` and `python render_expression_test.py --out output` for a separate 7-second silent close-up QA. These are closed-lip expressions, not phoneme visemes. Do not use the prototype for a final talking-character scene until pose-specific mouth interiors, tongue/teeth artwork, and Hindi audio retargeting have been tested.

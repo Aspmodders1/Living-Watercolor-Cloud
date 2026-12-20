@@ -203,9 +203,9 @@ class Renderer:
         self.art=load_asset('articulated-character').convert('RGBA')
         self.parts=split_art(self.art)
         self.bg=cover(load_asset('courtyard').convert('RGB')).resize((W,H),Image.Resampling.LANCZOS)
-    def frame(self,t):
+    def frame(self,t,face_override=None):
         p=pose(t);shot=p['shot'];s=p['s'];root=p['root'];lean=p['lean']
-        zoom=2.85 if shot==4 else (1.06 if shot==2 else 1.0)
+        zoom=(3.9 if face_override is not None else 2.85) if shot==4 else (1.06 if shot==2 else 1.0)
         # Camera tracks part of locomotion, but stage feet remain fixed.
         cx=360+(root[0]-512)*.20 if shot<=1 else 360
         cy=285 if shot==4 else 640
@@ -251,7 +251,11 @@ class Renderer:
         arm(p['arms'][0])
         if shot!=3:arm(p['arms'][1])
         torso=self.parts['torso']
-        if shot==4:torso=facial(torso,t)
+        if shot==4:
+            if face_override is not None:
+                from expression_rig import deform
+                torso=deform(torso,*face_override)
+            else:torso=facial(torso,t)
         # Shorten the free skirt fabric while sitting; shoulder/hip remain intact.
         if p['seat']>0:
             topcrop=torso.crop((0,0,1024,810));bottom=torso.crop((0,810,1024,1067))

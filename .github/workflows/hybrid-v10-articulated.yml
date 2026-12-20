@@ -21,11 +21,16 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Test joints, contacts and rendered frames
         working-directory: hybrid-v10
-        run: python test_articulated_rig.py
+        run: |
+          python test_rig.py
+          python test_articulated_rig.py
+          python test_expression_rig.py
       - name: Render the original motion test
         working-directory: hybrid-v10
         run: |
           python articulated_rig.py --out output
+          python render_expression_test.py --out output
+          ffmpeg -v error -i output/Hybrid-V10-Expression-Test.mp4 -f null -
           ffmpeg -v error -i output/Hybrid-Watercolor-V10-Articulated-Motion.mp4 -f null -
           ffprobe -v error -show_streams -show_format -of json output/Hybrid-Watercolor-V10-Articulated-Motion.mp4 > output/ffprobe.json
           python -c "import json; from test_articulated_rig import metrics; print(json.dumps(metrics(), indent=2))" > output/motion-quality.json

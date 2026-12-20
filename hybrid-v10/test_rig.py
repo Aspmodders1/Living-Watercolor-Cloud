@@ -1,6 +1,6 @@
 import unittest
 from PIL import Image
-from render_motion_test import ROOT,blink,body_map,face_map,camera,rect_for,paint_frame,cover
+from render_motion_test import ROOT,blink,body_map,face_map,camera,rect_for,paint_frame,cover,load_asset
 class RigTests(unittest.TestCase):
     def test_blinks(self):
         self.assertGreater(blink(1.7,0),.95)
@@ -19,7 +19,7 @@ class RigTests(unittest.TestCase):
             self.assertGreaterEqual(r[0],0);self.assertGreaterEqual(r[1],0)
             self.assertLessEqual(r[2],720.001);self.assertLessEqual(r[3],1280.001)
     def test_assets(self):
-        a=Image.open(ROOT/'assets/character.png');self.assertEqual(a.mode,'RGBA')
+        a=load_asset('character');self.assertEqual(a.mode,'RGBA')
         self.assertEqual(a.size,(1024,1536));self.assertEqual(a.getpixel((0,0))[3],0)
-        b=cover(Image.open(ROOT/'assets/courtyard.png'));self.assertEqual(paint_frame(a,b,1).size,(720,1280))
+        b=cover(load_asset('courtyard'));self.assertEqual(paint_frame(a,b,1).size,(720,1280))
 if __name__=='__main__':unittest.main()
