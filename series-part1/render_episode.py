@@ -37,7 +37,7 @@ def prepare(width=720):
     validate_story(raw)
     return raw,cat
 def install():
-    render_v8.paint_stage=rig.paint_stage;render_v8.background=rig.background;render_v8.CameraTrack=rig.TwinCamera
+    render_v8.render_frame=rig.render_frame;render_v8.paint_stage=rig.paint_stage;render_v8.background=rig.background;render_v8.CameraTrack=rig.TwinCamera
     soundstage.ambience=rig.ambience;soundstage.event_plan=rig.event_plan;soundstage.effect=rig.effect
     # The same camera bounds are used in actual audio/pose QA.
     v9.CameraTrack=rig.TwinCamera
@@ -54,7 +54,7 @@ def main():
                 d=NaturalDirector(sc,[],cfg['characters'],cfg['seed']);preflight(sc,d,hz=16)
                 t=sc['duration']*.45
                 im=rig.background((360,640),sc,108);rig.paint_stage(im,sc,d,t,0,None,108)
-                v9.scene_lighting(im,sc,t);cam=rig.TwinCamera(sc,d);im,_=cam.paint(im,t)
+                v9.scene_lighting(im,sc,t);cam=rig.TwinCamera(sc,d);im,_=cam.paint(im,t);im=rig.episode_overlay(im,sc,t if rig.shot(sc)!='payal' else sc['duration']-.5)
                 im.save(a.out/(sc['id']+'.png'));thumbs.append(im.resize((180,320)))
         grid=Image.new('RGB',(180*4,350*3),(235,229,215));dr=ImageDraw.Draw(grid)
         for i,im in enumerate(thumbs):

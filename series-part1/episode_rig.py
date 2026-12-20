@@ -13,6 +13,7 @@ import render_v8
 import soundstage
 from pathlib import Path
 ORIGINAL_STAGE=render_v8.paint_stage
+ORIGINAL_FRAME=render_v8.render_frame
 ORIGINAL_BACKGROUND=render_v8.background
 ORIGINAL_AMBIENCE=soundstage.ambience
 ORIGINAL_EVENT_PLAN=soundstage.event_plan
@@ -30,7 +31,6 @@ PLAN=[
  ('dream','hope','happy','worried'),
  ('priya','hope','curious','worried'),
  ('payal','emotional','worried','sad'),
- ('cliff','suspense','worried','sad'),
 ]
 def twin_ids(sc):
     return {p['name']:cid for cid,p in sc['profiles'].items() if p['name'] in ('प्रिया','पायल')}
@@ -235,7 +235,7 @@ def ambience(sc,n,seed):
     return x
 def event_plan(sc,d):
     ev=ORIGINAL_EVENT_PLAN(sc,d);a=shot(sc);dur=sc['duration']
-    times={'brush':[('brush-rustle',.09),('brush-rustle',.28),('water',.63)],'nails':[('polish',.32),('polish',.68)],'savings':[('coin',.47),('coin',.53)],'cliff':[('sting',.85)],'hook':[('sting',.06)]}.get(a,[])
+    times={'brush':[('brush-rustle',.09),('brush-rustle',.28),('water',.63)],'nails':[('polish',.32),('polish',.68)],'savings':[('coin',.47),('coin',.53)],'cliff':[('sting',.85)],'payal':[('sting',.78)],'hook':[('sting',.06)]}.get(a,[])
     for kind,portion in times:
         t=dur*portion;ev.append({'kind':kind,'scene':sc['id'],'actor':'prop','sample':round(t*soundstage.RATE),'seconds':round(t,5),'source':'episode-art-direction'})
     return sorted(ev,key=lambda e:e['sample'])
@@ -250,3 +250,26 @@ def effect(e,loc,seed):
         x=.017*soundstage.envelope(n,.01,.12 if kind!='sting' else .38)*sum(np.sin(2*np.pi*f*t) for f in freqs)/len(freqs)
     x[-min(n,240):]*=np.linspace(1,0,min(n,240),dtype=np.float32)
     return x.astype(np.float32)
+
+def episode_overlay(im,sc,t):
+    """Hindi text hook (first 3 seconds) and final cliffhanger/CTA; voice stays untouched."""
+    a=shot(sc)
+    if not ((a=='hook' and t<3.0) or (a=='payal' and t>=max(0,sc['duration']-4.1))):return im
+    w,h=im.size
+    scale=w/720
+    fontpath='/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf'
+    font=ImageFont.truetype(fontpath,max(14,round(39*scale)))
+    small=ImageFont.truetype(fontpath,max(12,round(30*scale)))
+    overlay=Image.new('RGBA',im.size,(0,0,0,0));dr=ImageDraw.Draw(overlay)
+    if a=='hook':
+        y=round(h*.83);dr.rounded_rectangle((round(w*.08),y,round(w*.92),y+round(100*scale)),radius=round(15*scale),fill=(49,44,43,226))
+        dr.text((w/2,y+round(48*scale)),'दो बहनें, एक शरीर',font=font,fill=(250,234,202),anchor='mm')
+    else:
+        y=round(h*.775);dr.rounded_rectangle((round(w*.055),y,round(w*.945),y+round(147*scale)),radius=round(15*scale),fill=(44,43,54,236))
+        dr.text((w/2,y+round(43*scale)),'क्या प्रिया अपना सपना छोड़ेगी?',font=small,fill=(250,235,213),anchor='mm')
+        dr.text((w/2,y+round(101*scale)),'कमेंट में लिखें: भाग 2',font=font,fill=(248,210,134),anchor='mm')
+    im.paste(overlay,(0,0),overlay)
+    return im
+def render_frame(sc,cfg,d,t,center,bg,grain,timeline,track):
+    im,states,hands,mode,err=ORIGINAL_FRAME(sc,cfg,d,t,center,bg,grain,timeline,track)
+    return episode_overlay(im,sc,t),states,hands,mode,err

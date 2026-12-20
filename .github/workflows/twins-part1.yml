@@ -29,11 +29,12 @@ jobs:
           path: .lwc-google-cache
           key: lwc-google-v9-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            lwc-google-v9-50608620517-1
             lwc-google-v9-
       - name: Install audio, acoustic alignment and video
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libsndfile1 espeak-ng libespeak-ng1 fonts-dejavu-core
+          sudo apt-get install -y ffmpeg libsndfile1 espeak-ng libespeak-ng1 fonts-dejavu-core fonts-noto-core
           python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install 'numpy>=1.24,<2' scipy Pillow 'transformers>=4.48,<5' 'huggingface-hub>=0.28,<1' 'faster-whisper>=1.1,<2' phonemizer
       - name: V9 cache and casting tests
@@ -44,7 +45,7 @@ jobs:
       - name: Real Google phoneme alignment, natural motion and video
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python series-part1/render_episode.py --out episode-output --width 720 --max-new 12
+        run: python series-part1/render_episode.py --out episode-output --width 720 --max-new 0
       - name: Independently verify complete video
         run: |
           python verify.py episode-output/Priya-Payal-Part-1.mp4 --report episode-output/video-QA.json
@@ -56,6 +57,7 @@ jobs:
           assert a['identity_continuity'] and a['speaker_isolation_pass'] and b['status']=='PASS'
           assert a['shared_body_rig']['heads']==2 and a['shared_body_rig']['torsos']==1
           assert a['shared_body_rig']['arms']==2 and a['shared_body_rig']['legs']==2
+          assert 115<=a['duration_s']<=135
           print('Episode duration:',a['duration_s'])
           assert all(q['overlap_samples']==0 for q in a['speech_QA'])
           assert all(not x['missing'] for x in a['phoneme_coverage'])
