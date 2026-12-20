@@ -1,0 +1,62 @@
+name: V8 Google Hindi Voice Demo (5 calls maximum)
+on:
+  push:
+    paths:
+      - 'voice-google/**'
+      - '.github/workflows/google-voice-v8-demo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: google-voice-v8-demo
+  cancel-in-progress: false
+jobs:
+  google-audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check secret is configured (no value printed)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -c "import os; assert os.environ.get('GEMINI_API_KEY','').strip(), 'Configure GEMINI_API_KEY in Actions Secrets'; print('Secret configured')"
+      - name: Install lightweight audio and recognition tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1
+          python -m pip install 'numpy>=1.24,<2' scipy Pillow 'faster-whisper>=1.1,<2'
+      - name: Test API adapter using fake credentials only
+        run: python -m unittest discover -s voice-google -p test_google_tts.py -v
+      - name: Create audio-only audition (maximum five API calls)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python voice-google/demo.py --out google-demo-output
+      - name: Verify audio and no video
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('google-demo-output')
+          q=json.loads((p/'Google-audio-demo-QA.json').read_text())
+          assert q['fresh_voice_generated'] and not q['video_rendered'] and q['clock']['overlap_samples']==0 and q['clock']['speech_cues']==5
+          assert all((p/f).stat().st_size>1000 for f in ['Living-Watercolor-Google-Voice-Only.mp3','Living-Watercolor-Google-Narrator-Demo.mp3'])
+          assert not any(f.suffix in ('.mp4','.webm','.mkv') for f in p.rglob('*'))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: google-voice-v8-demo-${{ github.run_number }}
+          path: |
+            google-demo-output/*.mp3
+            google-demo-output/*.json
+            google-demo-output/script.txt
+            google-demo-output/takes/*.wav
+          retention-days: 7
+          if-no-files-found: warn
