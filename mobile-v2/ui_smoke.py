@@ -1,6 +1,6 @@
 """Local browser smoke test. Every GitHub API result is a mock, no real credentials or dispatch."""
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import json,os
 ROOT=Path(__file__).resolve().parents[1]
 calls=[]
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert page.locator('#launch').is_disabled()
     page.locator('#token').fill('test-token-not-real')
-    page.locator('#connect').click();page.wait_for_function("document.querySelector('#connection').textContent==='Connected'")
+    page.locator('#connect').click();expect(page.locator("#connection")).to_have_text("Connected",timeout=10000)
     assert page.locator('#token').input_value()==''
     page.locator('#publicAck').check();page.locator('#mode').select_option('render-demo')
     assert page.locator('#launch').is_disabled()
