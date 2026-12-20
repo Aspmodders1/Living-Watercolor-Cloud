@@ -1,5 +1,5 @@
 # Living Watercolor Mobile Control V2
-A small self-contained mobile page (docs/studio/index.html). No backend subscription, no third-party scripts, no secrets on disk, no automatic video creation. V5 remains unchanged. Video runs are opt-in and require explicit confirmation.
+A small self-contained mobile page (docs/studio/index.html). No backend subscription, no third-party scripts, no secrets on disk, no automatic video creation. V5 and V6 remain unchanged. Video runs are opt-in and require explicit confirmation.
 
 ## Use
 1. Open the standalone HTML in a browser, or enable GitHub Pages (main branch /docs folder) once to host it at the repository's Pages site /studio/. Do not use an untrusted HTML preview service.
@@ -9,6 +9,6 @@ A small self-contained mobile page (docs/studio/index.html). No backend subscrip
 
 GitHub REST workflow dispatch permits a fine-grained Actions-write token; the client supports both 204/no-content lookup by exact unique run-name and a response containing workflow_run_id. Authorization is sent only to the fixed repo API origin. No token is stored in localStorage, sessionStorage, URL, or the repository; network/HTTP errors are not auto-retried as POST.
 
-Plan-only uses V6 motion preflight but does not synthesize or render. Motion-QA uses numerical checks/still poses. Explicit render modes call the V6 adapter; new neural dialogue is experimental and the full V6 movie was not rendered during these tests. Public repo workflows/artifacts must not contain private scripts or credentials. The user remains responsible for entering a scoped token in their own browser; page hosting and individual token access are separate from GitHub Actions API verification.
+Plan-only uses V6 motion preflight plus V7 identity, camera, edit and sound cue planning but does not synthesize or render. Motion-QA uses numerical checks/still poses. Explicit render modes call the V7 renderer; new neural dialogue is experimental and the full V7 movie was not rendered during these tests. Public repo workflows/artifacts must not contain private scripts or credentials. The user remains responsible for entering a scoped token in their own browser; page hosting and individual token access are separate from GitHub Actions API verification.
 
 Testing: node --test mobile-v2/test_client.cjs; browser smoke uses fake token and mocked responses; live-plan-probe dispatches a real **plan-only** job via the runner's short-lived repository token, checks exact run status and lists the artifact. Nothing renders a video in the QA triggers.

@@ -85,7 +85,7 @@ jobs:
               q=json.load(open(root/'studio-QA.json'))
               assert q['status']=='PASS'
               if q['duration_s']<=90:
-                  subprocess.run(['python','verify.py',str(root/'Living-Watercolor-Studio-V6.mp4'),'--report',str(root/'video-QA.json')],check=True)
+                  subprocess.run(['python','verify.py',str(root/'Living-Watercolor-Studio-V7.mp4'),'--report',str(root/'video-QA.json')],check=True)
           PY
       - name: Upload results
         uses: actions/upload-artifact@v4

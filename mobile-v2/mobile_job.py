@@ -2,11 +2,16 @@
 import argparse,json,os,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-sys.path[:0]=[str(ROOT/'motion-v6'),str(ROOT/'studio'),str(ROOT/'character-engine'),str(ROOT/'v3'),str(ROOT/'lip-sync'),str(ROOT/'v2'),str(ROOT/'voice-lab'),str(ROOT)]
-from story import parse_script,cache_alignment,validate_story,compile_chapter,read_json,dump
+sys.path[:0]=[str(ROOT/'cinema-v7'),str(ROOT/'motion-v6'),str(ROOT/'studio'),str(ROOT/'character-engine'),str(ROOT/'v3'),str(ROOT/'lip-sync'),str(ROOT/'v2'),str(ROOT/'voice-lab'),str(ROOT)]
+from story import cache_alignment,validate_story,compile_chapter,read_json,dump
 from natural_motion import NaturalDirector
 from collision import preflight
-from render_v6 import render
+from render_v7 import render
+from screenplay import parse_script
+from continuity import Continuity
+from framing import CameraTrack
+from transitions import choose
+from soundstage import event_plan
 def main():
     p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);a=p.parse_args()
     out=a.out;out.mkdir(parents=True,exist_ok=True)
@@ -25,13 +30,18 @@ def main():
         if not script.strip() or len(script.encode())>50000:raise ValueError('Screenplay required (max 50,000 UTF-8 bytes)')
         raw,cat=parse_script(script,width=width);catalog=out/'catalog.json';dump(catalog,cat);dump(out/'story.json',raw)
         if mode=='plan-only':
-            shots=[]
+            shots=[];ledger=Continuity(raw,catalog);previous=None
             for group in validate_story(raw):
                 cfg,_=compile_chapter(raw,group,catalog)
                 for sc in cfg['scenes']:
                     d=NaturalDirector(sc,[],cfg['characters'],cfg['seed']);preflight(sc,d)
-                    shots.append({'id':sc['id'],'duration':sc['duration'],'characters':list(sc['profiles']),'hug_fits':[h.fit_report for h in d.hugs]})
-            dump(out/'plan-QA.json',{'status':'PASS','mode':'plan-only','scenes':shots,'video_rendered':False,'audio_generated':False})
+                    ledger.check(sc);camera=CameraTrack(sc,d,hz=16);qa=camera.audit(hz=24)
+                    if qa['status']!='PASS':raise ValueError('Camera preflight failed: '+sc['id'])
+                    edit=choose(previous,sc);previous=sc
+                    shots.append({'id':sc['id'],'duration':sc['duration'],'characters':list(sc['profiles']),'hug_fits':[h.fit_report for h in d.hugs],
+                                  'camera':qa,'transition':edit,'sound_event_plan':event_plan(sc,d)})
+            dump(out/'continuity-QA.json',ledger.report())
+            dump(out/'plan-QA.json',{'status':'PASS','engine':'V7','mode':'plan-only','scenes':shots,'video_rendered':False,'audio_generated':False})
             return
         if mode=='script-neural':
             from speech import generate_alignment

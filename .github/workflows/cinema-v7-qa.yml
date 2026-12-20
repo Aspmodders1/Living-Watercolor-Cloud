@@ -1,0 +1,53 @@
+name: Living Watercolor V7 Cinema QA (no video)
+on:
+  push:
+    paths:
+      - 'cinema-v7/**'
+      - '.github/workflows/cinema-v7-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: watercolor-cinema-v7-qa
+  cancel-in-progress: false
+jobs:
+  cinema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install lightweight QA dependencies
+        run: python -m pip install 'numpy>=1.24,<2' 'Pillow>=10' scipy
+      - name: V7 tests and unchanged rig, lip sync, studio regression
+        run: |
+          python -m unittest discover -s cinema-v7 -p test_cinema.py -v
+          python -m unittest discover -s motion-v6 -p test_motion.py -v
+          python -m unittest discover -s studio -p test_studio.py -v
+          python -m unittest discover -s character-engine -p test_character.py -v
+          python -m unittest discover -s lip-sync -p test_lips.py -v
+      - name: Real pose and cached PCM analytical QA and stills only
+        run: python cinema-v7/qa_cinema.py --out cinema-output
+      - name: Verify no audio/video generated
+        run: |
+          python - <<'PY'
+          import pathlib,json
+          p=pathlib.Path('cinema-output')
+          q=json.load(open(p/'V7-cinema-QA.json'))
+          assert q['status']=='PASS' and not q['video_rendered'] and not q['audio_file_rendered']
+          assert not any(x.suffix.lower() in ('.mp4','.wav','.mp3','.mkv','.webm','.aac','.flac') for x in p.rglob('*'))
+          PY
+      - name: Upload analytical QA and still contact sheets
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watercolor-v7-cinema-qa-${{ github.run_number }}
+          path: cinema-output
+          retention-days: 7
+          if-no-files-found: warn
