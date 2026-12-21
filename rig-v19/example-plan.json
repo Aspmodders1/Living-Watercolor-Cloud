@@ -1,0 +1,13 @@
+{
+  "title": "Original V19 technical audition",
+  "shots": [
+    {"action": "walk", "seconds": 1.18},
+    {"action": "run", "seconds": 0.77},
+    {"action": "turn", "seconds": 1.6},
+    {"action": "sit", "seconds": 1.5},
+    {"action": "cup", "seconds": 3.5},
+    {"action": "handshake", "seconds": 1.6},
+    {"action": "hug", "seconds": 1.8},
+    {"action": "speech", "seconds": 2.1}
+  ]
+}

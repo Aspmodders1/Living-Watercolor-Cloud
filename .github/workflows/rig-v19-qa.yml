@@ -1,0 +1,53 @@
+name: V19 3D Rig QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['rig-v19/**', '.github/workflows/rig-v19-qa.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [cloud, audition, full]
+        default: cloud
+permissions:
+  contents: read
+concurrency:
+  group: rig-v19-test
+  cancel-in-progress: false
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MODE: ${{ inputs.mode || 'cloud' }}
+      OMP_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy
+      - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - run: mkdir -p v19-output
+      - name: Analytic motion, hand and audio QA
+        run: python rig-v19/test_kinematics.py 2>&1 | tee v19-output/unit-tests.txt
+      - name: Evaluate actual skinned mesh and facial geometry
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python rig-v19/validate_blender.py -- v19-output/geometry-QA.json
+          test -s v19-output/geometry-QA.json
+      - name: Export editable rig
+        run: blender -b -t 4 --python-exit-code 1 --python rig-v19/export_rig.py -- v19-output/V19-Original-Character.blend
+      - name: 30 FPS CPU render, exact cached Hindi sample clock
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python rig-v19/demo.py -- --out v19-output/frames --mode "$MODE" --width 270 --height 480 --samples 8
+          ffmpeg -y -v error -framerate 30 -i v19-output/frames/%05d.png -i v19-output/frames/audio.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart -shortest v19-output/V19-3D-Rig-Demo.mp4
+          ffmpeg -v error -i v19-output/V19-3D-Rig-Demo.mp4 -f null -
+          cp v19-output/frames/{trace,audio-timing}.json v19-output/
+          rm -rf v19-output/frames
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V19-rig-qa-${{ github.run_number }}
+          path: v19-output/
+          retention-days: 7
