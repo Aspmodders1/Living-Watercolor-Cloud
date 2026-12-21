@@ -1,8 +1,8 @@
-name: V16 Painted Cast Story
+name: V17 Whole Face Story
 on:
   push:
     branches: [hybrid-v10-development]
-    paths: ['hybrid-v16/**', 'hybrid-v15/**', '.github/workflows/hybrid-v15-story.yml']
+    paths: ['hybrid-v17/**', 'hybrid-v16/**', 'hybrid-v15/**', '.github/workflows/hybrid-v15-story.yml']
   workflow_dispatch:
     inputs:
       mode:
@@ -20,7 +20,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v16-painted-story
+  group: v17-whole-face-story
   cancel-in-progress: false
 jobs:
   produce:
@@ -39,14 +39,13 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install Pillow numpy scipy
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Matte, painted phoneme geometry and unchanged cup regression
-        working-directory: hybrid-v16
-        run: python test_v16.py
-      - name: Verified cached dialogue and cast reel
+      - name: Whole face geometry, original cup regression, audio alignment
+        working-directory: hybrid-v17
+        run: python test_v17.py
+      - name: Verified cached full-face Hindi dialogue
         if: env.MODE == 'demo'
         run: |
-          python hybrid-v16/story_v16.py --demo --out v16-output/story
-          python hybrid-v16/showcase.py --out v16-output/showcase
+          python hybrid-v17/story_v17.py --demo --out v17-output/story
       - name: Install planner
         if: env.MODE != 'demo'
         run: python -m pip install google-genai
@@ -62,14 +61,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ "$MODE" = "plan-only" ]; then
-            python hybrid-v16/story_v16.py --prompt-env --out v16-output/story --plan-only
+            python hybrid-v17/story_v17.py --prompt-env --out v17-output/story --plan-only
           else
-            python hybrid-v16/story_v16.py --prompt-env --out v16-output/story --max-new "${MAX_NEW:-8}"
+            python hybrid-v17/story_v17.py --prompt-env --out v17-output/story --max-new "${MAX_NEW:-8}"
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v16-painted-story-${{ github.run_number }}
-          path: v16-output/
+          name: v17-whole-face-story-${{ github.run_number }}
+          path: v17-output/
           retention-days: 7
           if-no-files-found: warn
