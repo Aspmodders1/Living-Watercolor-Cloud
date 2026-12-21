@@ -1,0 +1,54 @@
+name: Band Kamra — quota-free final voice and alignment
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths:
+      - 'episode-bandbox/finish_voice.py'
+      - '.github/workflows/bandbox-finish-voice.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  finish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lwc-google-cache
+            ~/.cache/huggingface/hub
+          key: bandbox-voice-50756545779-2
+          restore-keys: |
+            bandbox-voice-
+      - name: Recover exact successful voice takes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/17418752224/zip" > /tmp/prior.zip
+          unzip -t /tmp/prior.zip
+          unzip -q /tmp/prior.zip -d bandbox-prior-voice
+      - name: Install entirely offline-capable Hindi voice and alignment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsndfile1 espeak-ng libespeak-ng1
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'numpy>=1.24,<2' scipy Pillow 'vachik[bhava]==0.2.0' 'transformers>=4.48,<5' 'huggingface-hub>=0.28,<1' 'faster-whisper>=1.1,<2' phonemizer
+      - name: Generate only the final warning, acoustically align visible actors
+        run: python episode-bandbox/finish_voice.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bandbox-complete-voice
+          path: bandbox-complete-voice/
+          retention-days: 7
+          if-no-files-found: warn

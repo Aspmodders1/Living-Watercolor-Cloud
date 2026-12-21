@@ -71,7 +71,8 @@ def chunks(text):
         if len(part)>=5 or len(part)>=3 and w.endswith(('।','!','?')):
             parts.append(' '.join(part));part=[]
     if part:parts.append(' '.join(part))
-    if len(parts)>1 and len(parts[-1].split())==1:parts[-2]+=' '+parts.pop()
+    if len(parts)>1 and len(parts[-1].split())==1:
+        tail=parts.pop();parts[-1]+=' '+tail
     return parts
 def captions(a):
     parts=chunks(a['cue']['text']);lens=np.array([max(1,len(p.replace(' ',''))) for p in parts],float);edges=np.r_[0,np.cumsum(lens)/lens.sum()]
