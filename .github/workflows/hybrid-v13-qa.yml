@@ -1,0 +1,33 @@
+name: Hybrid V13 smooth motion and expressive voice QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['hybrid-v13/**', '.github/workflows/hybrid-v13-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow numpy scipy
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Verify continuous gait, contact, expression and dialogue
+        working-directory: hybrid-v13
+        run: python test_v13.py
+      - name: Render and decode-check V13 demo and custom sequence
+        working-directory: hybrid-v13
+        run: |
+          python render_v13.py --out output
+          python validate_v13.py output
+          python plan_v13.py example-plan.json --out output/custom-plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-v13-smooth-motion-qa
+          path: hybrid-v13/output/
+          retention-days: 14
