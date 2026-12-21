@@ -1,6 +1,7 @@
 """Blender deformation and geometry QA. Checks actual evaluated mesh,
 skeleton endpoints and face shape keys, not just pure-math pose targets."""
-import bpy,sys,json,math
+import bpy,sys,json,math,os
+if os.environ.get('V19_PYDEPS'):sys.path.insert(0,os.environ['V19_PYDEPS'])
 from pathlib import Path
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))

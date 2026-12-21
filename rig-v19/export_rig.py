@@ -1,5 +1,6 @@
 """Build and save an editable original Blender armature and skin meshes."""
-import sys
+import sys,os
+if os.environ.get('V19_PYDEPS'):sys.path.insert(0,os.environ['V19_PYDEPS'])
 from pathlib import Path
 import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parent))

@@ -29,9 +29,25 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install numpy
       - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - name: Detect Blender Python ABI
+        id: blender-python
+        run: |
+          blender -b --python-expr "import sys; print('V19PY='+str(sys.version_info.major)+'.'+str(sys.version_info.minor))" | tee /tmp/v19-python.txt
+          version=$(sed -n 's/^V19PY=//p' /tmp/v19-python.txt | head -1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.blender-python.outputs.version }}
+      - name: Install matching NumPy for Blender embedded interpreter
+        run: |
+          python -m pip install --target "$RUNNER_TEMP/v19-pydeps" numpy
+          echo "V19_PYDEPS=$RUNNER_TEMP/v19-pydeps" >> "$GITHUB_ENV"
       - run: mkdir -p v19-output
       - name: Analytic motion, hand and audio QA
-        run: python rig-v19/test_kinematics.py 2>&1 | tee v19-output/unit-tests.txt
+        run: |
+          set -o pipefail
+          PYTHONPATH="$V19_PYDEPS" python rig-v19/test_kinematics.py 2>&1 | tee v19-output/unit-tests.txt
       - name: Evaluate actual skinned mesh and facial geometry
         run: |
           blender -b -t 4 --python-exit-code 1 --python rig-v19/validate_blender.py -- v19-output/geometry-QA.json

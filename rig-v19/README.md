@@ -16,7 +16,7 @@ engineering capabilities before the next art-quality pass.
    to achieved wrist, cylinder-contact finger arcs, paired hand target and
    embrace. Analytic constraints; general mesh collision/force simulation is
    not yet implemented. The cup test grips/raises/sets down; not a drinking sim.
-4. **Face.** 9 independent whole-mesh keys, deforming vertex pigment, real
+4. **Face.** 12 independent whole-mesh keys (including connected eyelids), deforming vertex pigment, real
    lips and oral cavity, separate gaze/eyelids/tongue, verified Hindi acoustic
    phoneme track using existing SHA256-checked 24 kHz recording. Character
    shapes are procedural stylized, not film-quality sculpting.

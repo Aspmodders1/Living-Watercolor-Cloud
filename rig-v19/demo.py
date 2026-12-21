@@ -4,6 +4,7 @@ blender -b -t 4 --python demo.py -- --out /tmp/v19 --mode still|sample|full
 import os,sys,argparse,math,json,time
 from pathlib import Path
 import bpy
+if os.environ.get('V19_PYDEPS'):sys.path.insert(0,os.environ['V19_PYDEPS'])
 import numpy as np
 from mathutils import Vector
 sys.path.insert(0,str(Path(__file__).resolve().parent))
