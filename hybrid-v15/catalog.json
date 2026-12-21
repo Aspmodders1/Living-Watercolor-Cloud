@@ -1,0 +1,200 @@
+{
+  "young_woman": {
+    "name": "मीरा",
+    "role": "young woman",
+    "gender": "female",
+    "height_m": 1.62,
+    "file": "assets/cast/young_woman.webp",
+    "mouth": [
+      106,
+      60
+    ],
+    "size": [
+      169,
+      489
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 18
+  },
+  "young_man": {
+    "name": "अर्जुन",
+    "role": "young man",
+    "gender": "male",
+    "height_m": 1.77,
+    "file": "assets/cast/young_man.webp",
+    "mouth": [
+      100,
+      56
+    ],
+    "size": [
+      164,
+      493
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 18
+  },
+  "girl": {
+    "name": "तारा",
+    "role": "girl child",
+    "gender": "female",
+    "height_m": 1.25,
+    "file": "assets/cast/girl.webp",
+    "mouth": [
+      101,
+      55
+    ],
+    "size": [
+      161,
+      436
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 16
+  },
+  "boy": {
+    "name": "आरव",
+    "role": "boy child",
+    "gender": "male",
+    "height_m": 1.28,
+    "file": "assets/cast/boy.webp",
+    "mouth": [
+      87,
+      54
+    ],
+    "size": [
+      146,
+      446
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 16
+  },
+  "mother": {
+    "name": "माँ",
+    "role": "mother",
+    "gender": "female",
+    "height_m": 1.6,
+    "file": "assets/cast/mother.webp",
+    "mouth": [
+      94,
+      57
+    ],
+    "size": [
+      173,
+      486
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 18
+  },
+  "father": {
+    "name": "पिता",
+    "role": "father",
+    "gender": "male",
+    "height_m": 1.72,
+    "file": "assets/cast/father.webp",
+    "mouth": [
+      101,
+      57
+    ],
+    "size": [
+      171,
+      507
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 18
+  },
+  "grandmother": {
+    "name": "दादी",
+    "role": "elderly woman",
+    "gender": "female",
+    "height_m": 1.52,
+    "file": "assets/cast/grandmother.webp",
+    "mouth": [
+      100,
+      51
+    ],
+    "size": [
+      166,
+      486
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 18
+  },
+  "grandfather": {
+    "name": "दादा",
+    "role": "elderly man",
+    "gender": "male",
+    "height_m": 1.63,
+    "file": "assets/cast/grandfather.webp",
+    "mouth": [
+      108,
+      54
+    ],
+    "size": [
+      169,
+      507
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 18
+  },
+  "doctor_woman": {
+    "name": "डॉक्टर सिया",
+    "role": "woman doctor",
+    "gender": "female",
+    "height_m": 1.65,
+    "file": "assets/cast/doctor_woman.webp",
+    "mouth": [
+      102,
+      55
+    ],
+    "size": [
+      173,
+      494
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 18
+  },
+  "doctor_man": {
+    "name": "डॉक्टर विवेक",
+    "role": "man doctor",
+    "gender": "male",
+    "height_m": 1.76,
+    "file": "assets/cast/doctor_man.webp",
+    "mouth": [
+      105,
+      55
+    ],
+    "size": [
+      181,
+      508
+    ],
+    "motion": "painted_micro_motion",
+    "view": "three-quarter",
+    "mouth_width": 18
+  },
+  "original_hero": {
+    "name": "मूल मीरा",
+    "role": "original V14 woman with approved walk and cup rig",
+    "gender": "female",
+    "height_m": 1.62,
+    "file": "assets/cast/original_hero.webp",
+    "mouth": [
+      79,
+      50
+    ],
+    "mouth_width": 17,
+    "size": [
+      154,
+      433
+    ],
+    "motion": "V14 walk and V15 cup plus painted_micro_motion",
+    "view": "front"
+  }
+}
