@@ -48,4 +48,12 @@ class V12Tests(unittest.TestCase):
         for kind in ('pair','prop'):
             a=self.e.action_inbetween(kind,0 if kind=='pair' else 1,1 if kind=='pair' else 2,5)
             self.assertIsNotNone(a.getchannel('A').getbbox())
+    def test_reusable_plan(self):
+        from plan_renderer import load_plan
+        shots=load_plan(ROOT/'example-plan.json')
+        self.assertEqual([s.scene for s in shots],['pair','emotion','speech','prop'])
+        self.assertEqual(shots[0].frames,60)
+        self.assertEqual(shots[2].speech.total,46560)
+        self.assertEqual(shots[-1].offset,sum(s.frames for s in shots[:-1]))
+        self.assertEqual(shots[2].frames,math.ceil((46560/SR+.35)*FPS))
 if __name__=='__main__':unittest.main(verbosity=2)

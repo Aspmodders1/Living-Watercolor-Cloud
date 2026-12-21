@@ -23,3 +23,9 @@ Existing dependencies: `../hybrid-v11`, `../hybrid-v10/assets/courtyard.webp`, `
 
 ## Known limits and next work
 This is painted-key animation, not arbitrary character interaction or a physics-based 3D rig. Hug/release and cup pickup/placement use match cuts for changing topology, rather than fully continuous cloth/arm collision simulation. The intermediate painted geometry may still have small shape shifts. Motion and finger flexibility are limited to the authored set. Full 360° turning, arbitrary props, collision/IK, continuous dialogue emotion blending, and 1080p mobile panel/general story integration require their own implementation and QA. No percentage of artistic perfection or video virality is claimed.
+
+## Reuse the library in another shot sequence
+```sh
+python plan_renderer.py example-plan.json --out custom
+```
+The JSON plan selects/reorders the eight authored shot types, trims and bounds retiming, and exports a separate playable MP4 and frame trace. A speech entry can include `"wav": "relative/path.wav"` and `"alignment": "relative/path.json"` to drive the same new face from another 24 kHz mono PCM16 recording and the existing sample-clock alignment JSON schema (the SHA-256 must match). Speech is never retimed. For a novel script, generate the real audio and acoustic alignment with the existing V9 voice/lip pipeline first. The plan renderer is a standalone reusable module; mobile panel and general story renderer remain unchanged.

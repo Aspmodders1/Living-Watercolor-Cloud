@@ -84,9 +84,9 @@ def single_painted_morph(a,b,pa,pb,u):
     return out.convert('RGBA')
 ART={'REST':0,'MBP':0,'AA':1,'AH':2,'KG':2,'H':2,'GENERIC':2,'EE':3,'EH':3,'Y':3,'AI':3,'OH':4,'AU':4,'OO':5,'TDN':6,'RETRO':6,'L':6,'R':6,'FV':7,'SZ':7,'SH':7}
 class Speech:
-    def __init__(self):
-        self.path=A/'qa-dialogue.wav'
-        self.alignment=json.loads((A/'qa-dialogue-alignment.json').read_text())
+    def __init__(self,path=None,alignment_path=None):
+        self.path=Path(path) if path else A/'qa-dialogue.wav'
+        self.alignment=json.loads((Path(alignment_path) if alignment_path else A/'qa-dialogue-alignment.json').read_text())
         self.cue=self.alignment['cue']
         with wave.open(str(self.path)) as f:
             assert f.getframerate()==SR and f.getnchannels()==1 and f.getsampwidth()==2
@@ -190,8 +190,8 @@ def contact_shadow(scene,actor,pos,floor=None):
     d=ImageDraw.Draw(layer);d.ellipse((x+w*.20,floor-11,x+w*.75,floor+8),fill=(53,35,28,58))
     scene.alpha_composite(layer.filter(ImageFilter.GaussianBlur(9)))
 class Engine:
-    def __init__(self):
-        self.speech=Speech()
+    def __init__(self,speech=None):
+        self.speech=speech if speech is not None else Speech()
         self.bg=ImageOps.fit(load('courtyard',(ROOT.parent/'hybrid-v10'/'assets',)).convert('RGB'),(W,H),method=RES.LANCZOS).convert('RGBA')
         self.bg_close=self.bg.transform((W,H),Image.Transform.EXTENT,(85,70,650,1074),RES.BICUBIC).filter(ImageFilter.GaussianBlur(4))
         self.views=[trim(i) for i in atlas('views',4)]
@@ -243,7 +243,8 @@ class Engine:
         cells=getattr(self,kind+'_cells');pts=getattr(self,kind+'_pts')
         return trim(single_painted_morph(cells[a].convert('RGBa'),cells[b].convert('RGBa'),pts[a],pts[b],step/10))
     def frame(self,t):
-        st=state_at(t);name=st['scene'];q=st['phase'];k=st['key'];scene=self.bg.copy()
+        st=state_at(t) if t<DURATION else dict(scene='speech',phase=t-18.5,key=0)
+        name=st['scene'];q=st['phase'];k=st['key'];scene=self.bg.copy()
         floor=None;cam=1.0;cx=360;cy=640;kind='body';sh=True
         if name in ('front','rear'):
             u=q/1.5; fac=1.47+.18*u if name=='front' else 1.65-.23*u

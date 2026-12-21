@@ -25,6 +25,7 @@ jobs:
         run: |
           python render_v12.py --out output
           python validate_render.py output
+          python plan_renderer.py example-plan.json --out output/custom-plan
       - uses: actions/upload-artifact@v4
         with:
           name: hybrid-v12-interaction-qa
