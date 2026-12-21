@@ -1,0 +1,277 @@
+{
+  "model": "xnpx/wav2vec2-large-xlsr-ipa-phonemes",
+  "model_revision": "b49467edc29244a0deb63afeca52f137f88ecc90",
+  "clock_hz": 24000,
+  "cue": {
+    "sample_rate": 24000,
+    "samples": 46560,
+    "source_sha256": "634d2b543dbc4cbaa1c158451f37699f5d0a7ab162e2674a476e9e0f946522ea",
+    "alignment_mode": "script-constrained-acoustic-ctc",
+    "neural_frame_step_ms": 20.0,
+    "receptive_field_ms": 25.0,
+    "recognised_ipa": [
+      "k",
+      "aːu",
+      "n",
+      "ə",
+      "ɦ",
+      "aːi",
+      "i",
+      "t̪",
+      "ə",
+      "n",
+      "iː",
+      "r",
+      "ɑː",
+      "t̪",
+      "ə",
+      "k",
+      "oː"
+    ],
+    "expected_pronunciation": {
+      "ipa": "k ɔː n | h ɛː | ɪ t n i | ɾ aː t | k oː",
+      "expected": [
+        "k",
+        "aːu",
+        "n",
+        "h",
+        "aːi",
+        "i",
+        "t̪",
+        "n",
+        "iː",
+        "r",
+        "ɑː",
+        "t̪",
+        "k",
+        "oː"
+      ],
+      "unmapped": [],
+      "coverage": 1.0
+    },
+    "script_phone_disagreement": 0.2143,
+    "forced_path_penalty": 0.6901,
+    "forced_candidate_stats": {
+      "mean_posterior": 0.9995,
+      "p10_posterior": 0.9989,
+      "low_evidence_fraction": 0.0
+    },
+    "model_convention_target": [
+      "k",
+      "aːu",
+      "n",
+      "ɦ",
+      "aːi",
+      "i",
+      "t̪",
+      "n",
+      "iː",
+      "r",
+      "ɑː",
+      "t̪",
+      "k",
+      "oː"
+    ],
+    "accepted_convention_variants": [
+      {
+        "index": 3,
+        "expected": "h",
+        "accepted_variant": "ɦ"
+      }
+    ],
+    "weighted_phone_disagreement": 0.225,
+    "mean_phone_posterior": 0.9995,
+    "phone_count": 14,
+    "quiet_intervals": [
+      [
+        0,
+        1800
+      ],
+      [
+        3960,
+        6360
+      ],
+      [
+        18360,
+        23160
+      ],
+      [
+        25800,
+        28440
+      ]
+    ],
+    "segments": [
+      {
+        "phone": "REST",
+        "start_sample": 0,
+        "end_sample": 6360,
+        "confidence": null
+      },
+      {
+        "token_id": 20,
+        "start_frame": 16,
+        "end_frame": 17,
+        "confidence": 0.9998,
+        "phone": "k",
+        "center_sample": 7980,
+        "start_sample": 6360,
+        "end_sample": 8220
+      },
+      {
+        "token_id": 4,
+        "start_frame": 17,
+        "end_frame": 18,
+        "confidence": 0.9992,
+        "phone": "aːu",
+        "center_sample": 8460,
+        "start_sample": 8220,
+        "end_sample": 10140
+      },
+      {
+        "token_id": 27,
+        "start_frame": 24,
+        "end_frame": 25,
+        "confidence": 0.9995,
+        "phone": "n",
+        "center_sample": 11820,
+        "start_sample": 10140,
+        "end_sample": 13020
+      },
+      {
+        "token_id": 52,
+        "start_frame": 29,
+        "end_frame": 30,
+        "confidence": 0.9997,
+        "phone": "ɦ",
+        "center_sample": 14220,
+        "start_sample": 13020,
+        "end_sample": 14460
+      },
+      {
+        "token_id": 3,
+        "start_frame": 30,
+        "end_frame": 31,
+        "confidence": 0.9997,
+        "phone": "aːi",
+        "center_sample": 14700,
+        "start_sample": 14460,
+        "end_sample": 18360
+      },
+      {
+        "phone": "REST",
+        "start_sample": 18360,
+        "end_sample": 28440,
+        "confidence": null
+      },
+      {
+        "token_id": 17,
+        "start_frame": 63,
+        "end_frame": 64,
+        "confidence": 0.9989,
+        "phone": "i",
+        "center_sample": 30540,
+        "start_sample": 28440,
+        "end_sample": 31740
+      },
+      {
+        "token_id": 34,
+        "start_frame": 68,
+        "end_frame": 69,
+        "confidence": 0.9993,
+        "phone": "t̪",
+        "center_sample": 32940,
+        "start_sample": 31740,
+        "end_sample": 33900
+      },
+      {
+        "token_id": 27,
+        "start_frame": 72,
+        "end_frame": 73,
+        "confidence": 0.9998,
+        "phone": "n",
+        "center_sample": 34860,
+        "start_sample": 33900,
+        "end_sample": 35100
+      },
+      {
+        "token_id": 18,
+        "start_frame": 73,
+        "end_frame": 74,
+        "confidence": 0.9985,
+        "phone": "iː",
+        "center_sample": 35340,
+        "start_sample": 35100,
+        "end_sample": 36780
+      },
+      {
+        "token_id": 32,
+        "start_frame": 79,
+        "end_frame": 80,
+        "confidence": 0.9999,
+        "phone": "r",
+        "center_sample": 38220,
+        "start_sample": 36780,
+        "end_sample": 38460
+      },
+      {
+        "token_id": 43,
+        "start_frame": 80,
+        "end_frame": 81,
+        "confidence": 0.9999,
+        "phone": "ɑː",
+        "center_sample": 38700,
+        "start_sample": 38460,
+        "end_sample": 39900
+      },
+      {
+        "token_id": 34,
+        "start_frame": 85,
+        "end_frame": 86,
+        "confidence": 0.9996,
+        "phone": "t̪",
+        "center_sample": 41100,
+        "start_sample": 39900,
+        "end_sample": 42300
+      },
+      {
+        "token_id": 20,
+        "start_frame": 90,
+        "end_frame": 91,
+        "confidence": 0.9996,
+        "phone": "k",
+        "center_sample": 43500,
+        "start_sample": 42300,
+        "end_sample": 43740
+      },
+      {
+        "token_id": 28,
+        "start_frame": 91,
+        "end_frame": 92,
+        "confidence": 0.999,
+        "phone": "oː",
+        "center_sample": 43980,
+        "start_sample": 43740,
+        "end_sample": 46140
+      },
+      {
+        "phone": "REST",
+        "start_sample": 46140,
+        "end_sample": 46560,
+        "confidence": null
+      }
+    ],
+    "review_required": false,
+    "warnings": [],
+    "alignment_ground_truth_verified": false,
+    "id": "scene-002-01",
+    "scene_id": "scene-002",
+    "character": "tara",
+    "role": "character",
+    "text": "कौन है? इतनी रात को?",
+    "file": "v9-output/voices/a892151df2991495315c8d97498a0a3b1ae3e370fc36001b950977efbcb68f94.wav",
+    "voice": "Kore",
+    "voice_provider": "google",
+    "emotion": "worried",
+    "cache_key": "a892151df2991495315c8d97498a0a3b1ae3e370fc36001b950977efbcb68f94"
+  }
+}

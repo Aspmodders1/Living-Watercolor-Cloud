@@ -1,0 +1,32 @@
+name: Hybrid V12 interaction and Hindi speech QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['hybrid-v12/**', '.github/workflows/hybrid-v12-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow numpy scipy
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Test timeline, phoneme coverage and painted assets
+        working-directory: hybrid-v12
+        run: python test_v12.py
+      - name: Render V12 QA and validate the resulting playable video
+        working-directory: hybrid-v12
+        run: |
+          python render_v12.py --out output
+          python validate_render.py output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-v12-interaction-qa
+          path: hybrid-v12/output/
+          retention-days: 14
