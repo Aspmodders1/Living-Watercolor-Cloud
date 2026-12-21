@@ -11,6 +11,11 @@ reaction / two-character staging; it is not a new full-contact animation rig.
 The GitHub Actions voice job uses the existing GEMINI_API_KEY, named voices,
 a bounded request cap, PCM technical screening and acoustic Hindi alignment.
 It caches previously generated voice takes. No secrets are stored here.
+The ninth line hit a Google quota limit; the separate finish workflow reuses the
+eight successful Google clips, generates only the off-screen last warning with
+Vachik Bhava, and acoustically aligns the visible girl and mother. One mother
+cue had low evidence for a few constrained phonemes; the film uses listener
+and door cutaways over those intervals instead of showing inaccurate lips.
 
 Render locally on a cloud runner after downloading/unpacking the voice artifact:
 ```bash

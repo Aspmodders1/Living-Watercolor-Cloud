@@ -51,6 +51,7 @@ def score(total,cues,voice):
         pluck(float(at),[69,65,67,62,70,65][j%6],.035,(-1)**j*.43,.8)
     # Door foley as scene cues, with no incessant loud ticks.
     door=cues[3]['start'];knock(max(0,door-.17));knock(door+.10)
+    knock(cues[3]['end']+.19)
     soft_boom(cues[4]['start']-.08,.065,51)
     soft_boom(cues[6]['start']-.09,.058,49)
     final=cues[-1];soft_boom(max(0,final['end']-.18),.11,46)
