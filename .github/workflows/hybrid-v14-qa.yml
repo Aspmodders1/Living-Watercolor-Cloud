@@ -1,0 +1,32 @@
+name: Hybrid V14 natural motion QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['hybrid-v14/**', '.github/workflows/hybrid-v14-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow numpy scipy
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Test contacts, reach, original facial acting
+        working-directory: hybrid-v14
+        run: python test_v14.py
+      - name: Render and decode-check 60 fps demo
+        working-directory: hybrid-v14
+        run: |
+          python render_v14.py --out output --fps 60 --focus
+          python validate_v14.py output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-v14-natural-motion
+          path: hybrid-v14/output/
+          retention-days: 14
