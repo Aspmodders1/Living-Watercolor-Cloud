@@ -1,0 +1,58 @@
+{
+  "status": "RUNNING",
+  "requests": 2,
+  "cues": [
+    {
+      "key": "52ed0a146dabdcd8dac400a101f657f1c8823c6a65f792171e8782460e40f297",
+      "id": "s1-1",
+      "source": "new-google",
+      "voice": "Leda",
+      "quality": {
+        "sample_rate": 24000,
+        "duration_s": 1.98,
+        "peak_dbfs": -7.9,
+        "rms_dbfs": -19.5,
+        "clipped_samples": 0,
+        "active_fraction": 0.616,
+        "rms_range_db": 16.86,
+        "leading_silence_s": 0.14,
+        "trailing_silence_s": 0.18,
+        "gain_db": -4.862,
+        "technical_pass": true,
+        "attempt": 1,
+        "recognition": {
+          "transcript": "मा, पापा उस कमरे में",
+          "devanagari_share": 1.0,
+          "cer": 0.2105,
+          "wer": 0.3333
+        }
+      }
+    },
+    {
+      "key": "52ed0a146dabdcd8dac400a101f657f1c8823c6a65f792171e8782460e40f297",
+      "id": "s1-1",
+      "source": "new-google",
+      "voice": "Leda",
+      "quality": {
+        "sample_rate": 24000,
+        "duration_s": 2.13,
+        "peak_dbfs": -7.9,
+        "rms_dbfs": -19.5,
+        "clipped_samples": 0,
+        "active_fraction": 0.557,
+        "rms_range_db": 9.0,
+        "leading_silence_s": 0.02,
+        "trailing_silence_s": 0.06,
+        "gain_db": -6.66,
+        "technical_pass": true,
+        "attempt": 2,
+        "recognition": {
+          "transcript": "मा, पापा उस कम्रे में है",
+          "devanagari_share": 1.0,
+          "cer": 0.1579,
+          "wer": 0.5
+        }
+      }
+    }
+  ]
+}
