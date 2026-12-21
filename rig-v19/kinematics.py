@@ -74,7 +74,7 @@ def make_pose(root=(0,0,0),yaw=0.,height=HIP_Z,feet=None,hands=None,lean=0.,twis
         # A modest natural resting elbow; wrist target at a reachable distance.
         default=shoulder+Tc@v(s*.082,.02,-.532)
         h=hands.get(side,default)
-        elbow,wrist=segment(shoulder,h,shoulder+Tc@v(s*.32,.55,-.12),ARM1,ARM2)
+        elbow,wrist=segment(shoulder,h,shoulder+Tc@v(s*.17,.55,-.12),ARM1,ARM2)
         P['upper_arm.'+side]=(shoulder,elbow);P['forearm.'+side]=(elbow,wrist)
         if isinstance(curls.get(side),tuple):
             curl,dd,aa=curls[side]
@@ -193,15 +193,15 @@ def hug(t,duration=3.0):
     Forearms are solved independently; no whole-body image overlays."""
     q=np.clip(t/duration,0,1);u=float(smooth(min(q/.28,(1-q)/.28,1)))
     out=[]
-    for root,yaw,sign in [(v(-.235,0,0),math.pi/2,1),(v(.235,0,0),-math.pi/2,-1)]:
+    for root,yaw,sign in [(v(-.245,-.060,0),math.pi/2,1),(v(.245,.060,0),-math.pi/2,-1)]:
         R=rz(yaw);feet={s:(root+R@v(a*.14,0,ANKLE),True,0.) for s,a in [('L',1),('R',-1)]}
         hands={};curls={}
         for side,a in [('L',1),('R',-1)]:
             rest=root+R@v(a*.30,.015,.85)
-            goal=v(sign*.29,sign*a*.145,1.20+.06*(a==sign))
+            goal=v(sign*.30,sign*a*.145+sign*.05,1.20+.06*(a==sign))
             hands[side]=lerp(rest,goal,u)
             dd=unit(lerp(v(0,0,-1),v(sign*.1,-sign*a*.85,.08),u))
             across=unit(lerp(R@X,UP,u))
             curls[side]=(.30*u,dd,across)
-        out.append(make_pose(root,yaw,.94,feet,hands,lean=.08*u,head_pitch=.05*u,head_yaw=.13*sign*u,curls=curls))
+        out.append(make_pose(root,yaw,.94,feet,hands,lean=.08*u,head_pitch=.05*u,head_yaw=.40*sign*u,curls=curls))
     return out,u

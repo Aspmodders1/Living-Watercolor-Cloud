@@ -100,7 +100,7 @@ def make_face(name,rig,m):
         x,y,z=p;zz=z-Z;front=max(0,min(1,-y/.10))
         cheek=front*(G(x,zz,.095,-.024,.043,.036)+G(x,zz,-.095,-.024,.043,.036))
         warmth=front*G(x,zz,0,-.030,.031,.024)
-        tint=np.array([.49,.235,.123]) + cheek*np.array([.083,-.035,-.020])+warmth*np.array([.053,-.021,-.012])
+        tint=np.array(m['skin'].diffuse_color[:3]) + cheek*np.array([.083,-.035,-.020])+warmth*np.array([.053,-.021,-.012])
         if i in li:
             level,_=li[i];w=[.08,.53,.78,.90][level]
             tint=(1-w)*tint+w*np.array([.37,.102,.075])
@@ -168,7 +168,7 @@ def make_face(name,rig,m):
         sphere(name+' nostril',(s*.021,-.154,Z-.047),(.009,.003,.004),m['lip'],rig,'head',16,10)
     sphere(name+' bindi',(0,-.135,Z+.067),(.010,.004,.010),m['bindi'],rig,'head',20,12)
     return {'ob':ob,'keys':keys,'eyes':eyes,'lids':lids,'brows':brows,'tongue':tongue,'tongue_basis':np.array([v.co[:] for v in tongue.data.vertices])}
-def make_hair(name,rig,m):
+def make_hair(name,rig,m,variant=0):
     # Sculpted continuous cap with a natural irregular side-part, higher in
     # front than at the rear, plus layered locks. No painted transparency.
     N=96;K=25;vs=[];fs=[]
@@ -201,9 +201,10 @@ def make_hair(name,rig,m):
         for j in range(4):
             pts=[(s*(.147+.012*math.sin(PI*i/29)), -.003+.014*j+.025*(i/29),Z+.108-.202*i/29) for i in range(30)]
             tube(name+' side lock',pts,[.009+.008*math.sin(PI*i/29) for i in range(30)],m['hair'],rig,'head')
-    sphere(name+' low bun',(0,.136,Z-.052),(.104,.091,.093),m['hair'],rig,'head')
+    bz=Z+(.052 if variant==1 else -.052);by=.142
+    sphere(name+' sculpted bun',(0,by,bz),(.092,.087,.089),m['hair'],rig,'head')
     for j in range(7):
-        a=j*2*PI/7;pts=[(.081*math.sin(a+i*.15),.143+.056*math.sin(PI*i/30),Z-.052+.079*math.cos(a+i*.15)) for i in range(31)]
+        a=j*2*PI/7;pts=[(.081*math.sin(a+i*.15),by+.056*math.sin(PI*i/30),bz+.079*math.cos(a+i*.15)) for i in range(31)]
         tube(name+' bun lock',pts,.008,m['hairhigh'] if j%3==0 else m['hair'],rig,'head')
 def set_face(f,shape=(0.,0.,0.),emotion='calm',t=0.,gaze=(0.,0.),blink=None,closure=None,teeth=.0,tongue=.0):
     # shape tuple from existing phoneme track: open, round, wide (adapter

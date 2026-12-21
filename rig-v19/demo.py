@@ -75,7 +75,7 @@ def scene_setup(width=480,height=720,samples=16):
     return scene,cam,furniture,chair,cup
 def character(name,variant=0):
     before=set(bpy.data.objects);rig=armature(name+' skeleton');m=material_set(name,variant);clothes(name,rig,m)
-    face=make_face(name,rig,m);make_hair(name,rig,m)
+    face=make_face(name,rig,m);make_hair(name,rig,m,variant)
     objs=[o for o in bpy.data.objects if o not in before]
     return rig,face,objs
 def hide(items,flag):
