@@ -1,0 +1,159 @@
+{
+  "title": "बंद कमरा",
+  "cast": [
+    {
+      "id": "tara",
+      "name": "तारा",
+      "design": "girl"
+    },
+    {
+      "id": "maa",
+      "name": "माँ",
+      "design": "mother"
+    },
+    {
+      "id": "papa",
+      "name": "पापा",
+      "design": "father"
+    }
+  ],
+  "scenes": [
+    {
+      "location": "home",
+      "time": "night",
+      "shot": "medium",
+      "action": "talk",
+      "cast": [
+        "tara"
+      ],
+      "speech": [
+        {
+          "speaker": "tara",
+          "text": "माँ! पापा उस कमरे में हैं!",
+          "emotion": "excited"
+        }
+      ]
+    },
+    {
+      "location": "courtyard",
+      "time": "evening",
+      "shot": "wide",
+      "action": "talk",
+      "cast": [
+        "tara",
+        "papa"
+      ],
+      "speech": [
+        {
+          "speaker": "__narrator__",
+          "text": "पाँच साल पहले बाढ़ में तारा के पापा लापता हो गए थे। वो लौटने का वादा करके गए थे। तारा हर रात उनकी तस्वीर से बातें करती थी।",
+          "emotion": "emotional"
+        }
+      ]
+    },
+    {
+      "location": "home",
+      "time": "night",
+      "shot": "medium",
+      "action": "talk",
+      "cast": [
+        "maa"
+      ],
+      "speech": [
+        {
+          "speaker": "maa",
+          "text": "बेटी, अब सो जाओ। उस कमरे का दरवाज़ा कभी मत खोलना।",
+          "emotion": "kind"
+        }
+      ]
+    },
+    {
+      "location": "home",
+      "time": "night",
+      "shot": "medium",
+      "action": "talk",
+      "cast": [
+        "tara"
+      ],
+      "speech": [
+        {
+          "speaker": "__narrator__",
+          "text": "आधी रात में बंद कमरे से वही लोरी सुनाई दी। वही लोरी जो पापा उसे बचपन में सुनाते थे। फिर अंदर से किसी ने कहा।",
+          "emotion": "suspense"
+        }
+      ]
+    },
+    {
+      "location": "home",
+      "time": "night",
+      "shot": "medium",
+      "action": "talk",
+      "cast": [
+        "papa"
+      ],
+      "speech": [
+        {
+          "speaker": "papa",
+          "text": "गुड़िया, मैं लौट आया हूँ। दरवाज़ा खोलो।",
+          "emotion": "kind"
+        }
+      ]
+    },
+    {
+      "location": "home",
+      "time": "night",
+      "shot": "wide",
+      "action": "talk",
+      "cast": [
+        "tara",
+        "maa"
+      ],
+      "speech": [
+        {
+          "speaker": "__narrator__",
+          "text": "गुड़िया नाम सिर्फ उसके पापा पुकारते थे। तारा खुशी से रो पड़ी। वो दरवाज़े के पास पहुँची, तभी माँ ने घबराकर उसका हाथ पकड़ लिया।",
+          "emotion": "emotional"
+        }
+      ]
+    },
+    {
+      "location": "home",
+      "time": "night",
+      "shot": "medium",
+      "action": "talk",
+      "cast": [
+        "maa"
+      ],
+      "speech": [
+        {
+          "speaker": "maa",
+          "text": "बेटी! आवाज़ उनकी है, लेकिन अंदर वो नहीं हैं। मेरी बात मानो।",
+          "emotion": "fear"
+        }
+      ]
+    },
+    {
+      "location": "home",
+      "time": "night",
+      "shot": "wide",
+      "action": "talk",
+      "cast": [
+        "tara",
+        "maa",
+        "papa"
+      ],
+      "speech": [
+        {
+          "speaker": "__narrator__",
+          "text": "तारा ठिठक गई। बंद कमरे से फिर वही आवाज़ आई।",
+          "emotion": "suspense"
+        },
+        {
+          "speaker": "papa",
+          "text": "गुड़िया, अपने पीछे मत देखना। जो तेरे साथ खड़ी है, वो तेरी माँ नहीं है।",
+          "emotion": "serious"
+        }
+      ]
+    }
+  ]
+}
