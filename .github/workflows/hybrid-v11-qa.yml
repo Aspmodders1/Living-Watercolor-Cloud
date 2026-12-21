@@ -1,0 +1,33 @@
+name: Hybrid V11 painted pose QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['hybrid-v11/**', '.github/workflows/hybrid-v11-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow numpy scipy
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Test painted poses, stance anchors and framing
+        working-directory: hybrid-v11
+        run: python test_natural_pose_v11.py
+      - name: Render and validate silent motion QA
+        working-directory: hybrid-v11
+        run: |
+          python natural_pose_v11.py --out output
+          ffmpeg -v error -i output/Natural-Watercolor-V11-Movement-QA.mp4 -f null -
+          ffprobe -v error -show_streams -show_format -of json output/Natural-Watercolor-V11-Movement-QA.mp4 > output/ffprobe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-v11-painted-pose-qa
+          path: hybrid-v11/output/
+          retention-days: 14
