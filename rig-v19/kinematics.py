@@ -66,9 +66,15 @@ def make_pose(root=(0,0,0),yaw=0.,height=HIP_Z,feet=None,hands=None,lean=0.,twis
     feet=feet or {};hands=hands or {};curls=curls or {}
     for s,side in ((1,'L'),(-1,'R')):
         hip=p+R@v(s*.126,0,-.015)
-        af, planted, pitch=feet.get(side,(root+R@v(s*.13,0,ANKLE),True,0.))
+        foot=feet.get(side,(root+R@v(s*.13,0,ANKLE),True,0.))
+        af, planted, pitch=foot[:3]
+        foot_yaw=foot[3] if len(foot)==4 else yaw
+        foot_rotation=rz(foot_yaw)@rx(pitch)
         knee,ankle=segment(hip,af,hip+R@v(s*.025,-1,-.2),LEG1,LEG2)
-        toe=ankle+R@rx(pitch)@v(0,-.16,-.035)
+        toe=ankle+foot_rotation@v(0,-.16,-.035)
+        # Explicit roll/yaw basis: shortest-vector rotation alone can twist
+        # the shoe through a 180 degree body turn.
+        orient['foot.'+side]=foot_rotation
         P['thigh.'+side]=(hip,knee);P['shin.'+side]=(knee,ankle);P['foot.'+side]=(ankle,toe)
         shoulder=chest+Tc@v(s*.219,0,-.014)
         # A modest natural resting elbow; wrist target at a reachable distance.
@@ -132,8 +138,9 @@ def turn(t,duration=2.,origin=(0,0,0),angle=math.pi):
     u=float(np.clip(t/duration,0,1));yaw=angle*smooth(u);origin=np.asarray(origin,float)
     feet={}
     for s,a,shift in [('L',1,0.),('R',-1,.5)]:
-        q=np.clip((u-shift)*2,0,1);rot=rz(angle*smooth(q))
-        feet[s]=(origin+rot@v(a*.14,0,ANKLE)+v(0,0,.075*math.sin(math.pi*q)**2),not(0<q<1),0.)
+        q=np.clip((u-shift)*2,0,1);foot_yaw=angle*smooth(q);rot=rz(foot_yaw)
+        # Each footprint stays aligned to its own step, not the turning torso.
+        feet[s]=(origin+rot@v(a*.14,0,ANKLE)+v(0,0,.075*math.sin(math.pi*q)**2),not(0<q<1),0.,foot_yaw)
     return make_pose(origin,yaw,.925,feet,twist=.08*math.sin(math.pi*u),head_yaw=.12*math.sin(math.pi*u))
 def cup(t,duration=4.,origin=(0,0,0)):
     """Right-hand reach, wrap, lift, hold, put down, release. Actual prop
@@ -205,3 +212,4 @@ def hug(t,duration=3.0):
             curls[side]=(.30*u,dd,across)
         out.append(make_pose(root,yaw,.94,feet,hands,lean=.08*u,head_pitch=.05*u,head_yaw=.40*sign*u,curls=curls))
     return out,u
+

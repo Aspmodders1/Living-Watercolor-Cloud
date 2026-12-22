@@ -1,0 +1,28 @@
+{
+  "title": "V20 resume: silent transition and exact Hindi cue boundary",
+  "shots": [
+    {
+      "action": "walk",
+      "seconds": 0.3
+    },
+    {
+      "action": "turn",
+      "seconds": 1.6
+    },
+    {
+      "action": "cup",
+      "seconds": 0.4,
+      "transition": "paper-dissolve"
+    },
+    {
+      "action": "speech",
+      "seconds": 2.04,
+      "transition": "paper-dissolve"
+    },
+    {
+      "action": "face",
+      "seconds": 0.25,
+      "transition": "paper-dissolve"
+    }
+  ]
+}

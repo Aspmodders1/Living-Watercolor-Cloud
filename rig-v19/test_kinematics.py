@@ -37,6 +37,21 @@ class RigTests(unittest.TestCase):
             p,o,s=k.turn(t);self.verify(p)
             for d in s.values():
                 if d['planted']:self.assertLess(np.linalg.norm(d['ankle']-d['foot_target']),.002)
+    def test_turn_foot_roll_and_planted_orientation(self):
+        for angle in (math.pi,-math.pi,math.pi/2):
+            prev=None
+            for t in np.linspace(0,2,241):
+                p,o,st=k.turn(t,angle=angle)
+                for side in ('L','R'):
+                    name='foot.'+side
+                    matrix=o[name]
+                    np.testing.assert_allclose(matrix.T@matrix,np.eye(3),atol=1e-8)
+                    self.assertAlmostEqual(np.linalg.det(matrix),1.,places=8)
+                    np.testing.assert_allclose(p[name][1]-p[name][0],matrix@k.v(0,-.16,-.035),atol=1e-8)
+                    if prev and st[side]['planted'] and prev[2][side]['planted']:
+                        np.testing.assert_allclose(matrix,prev[1][name],atol=1e-8)
+                        np.testing.assert_allclose(p[name][1],prev[0][name][1],atol=.002)
+                prev=p,o,st
     def test_cup_exact_contact_and_rest(self):
         final=None;held_positions=[]
         for t in np.linspace(0,4,241):
@@ -72,3 +87,4 @@ class RigTests(unittest.TestCase):
             shape,closure,teeth,tongue,*_=s.frame(t)
             self.assertTrue(all(0<=x<=1 for x in [*shape,closure,teeth,tongue]))
 if __name__=='__main__':unittest.main(verbosity=2)
+

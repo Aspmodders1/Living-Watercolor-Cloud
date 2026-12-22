@@ -30,6 +30,10 @@ def main():
             actual=np.array(rig.pose.bones[name].head)
             err=np.linalg.norm(a-actual);max_error=max(max_error,err)
             assert err<.0001,(name,err)
+            if name.startswith('foot.'):
+                toe=np.array(rig.pose.bones[name].tail)
+                toe_err=np.linalg.norm(b-toe)
+                assert toe_err<.0001,(name,'foot orientation',toe_err)
         dg=bpy.context.evaluated_depsgraph_get()
         for ob in skin:
             ev=ob.evaluated_get(dg);m=ev.to_mesh();vs=np.empty(len(m.vertices)*3,dtype=np.float32)
@@ -51,3 +55,4 @@ def main():
     print(json.dumps(q,indent=2))
     if '--' in sys.argv:Path(sys.argv[sys.argv.index('--')+1]).write_text(json.dumps(q,indent=2))
 main()
+

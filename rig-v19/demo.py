@@ -98,10 +98,10 @@ def run():
         if args.mode=='sample':raise ValueError('Plan requires continuous rendering')
         seq=[]
         for shot in plan['shots']:
-            a=shot['action'];d=float(shot['seconds'])
-            if a not in allowed or not math.isfinite(d) or not .25<=d<=8:raise ValueError('Unsupported V19 shot/duration')
-            if a=='speech' and d<speech.seconds+.08:raise ValueError('Speech shot must contain actual audio')
-            seq.append((a,d))
+            action=shot['action'];d=float(shot['seconds'])
+            if action not in allowed or not math.isfinite(d) or not .25<=d<=8:raise ValueError('Unsupported V19 shot/duration')
+            if action=='speech' and d<speech.seconds+.08:raise ValueError('Speech shot must contain actual audio')
+            seq.append((action,d))
         if not seq or len(seq)>16 or sum(d for a,d in seq)>60 or sum(a=='speech' for a,d in seq)!=1:raise ValueError('One verified speech shot, maximum 60 seconds/16 shots')
     sampletimes={'walk':[0,.33,.7,1.15,1.8],'run':[.2,.5,1.0],'turn':[.0,.66,1.33,2.0],'sit':[0,1,2],'stand':[0,1,2],'cup':[0,.7,1.07,1.5,2.05,2.7,3.1,3.8],'handshake':[.2,1.0,1.5,2.5],'face':[0,.6,1.2,1.8,2.45],'hug':[0,.8,1.5,2.9],'speech':[.1,.45,.9,1.4,1.9]}
     def state(action,t,d):
@@ -151,3 +151,4 @@ def run():
         (out/'audio-timing.json').write_text(json.dumps({'speech_start_s':audio_start,'speech_samples':speech.samples,'sample_rate':speech.rate,'render_frames':frame,'fps':args.fps},indent=2))
     print('V19 complete',frame,flush=True)
 if __name__=='__main__':run()
+
