@@ -28,3 +28,16 @@ ffmpeg -framerate 30 -i v24-cup/%05d.png -c:v libx264 -pix_fmt yuv420p V24.2-Cup
 ```
 
 The local QA results are recorded in QA-V24.2-GRIP-2026-12-22.json. The 2mm threshold is a sampled numerical tolerance, not a claim of zero physical intersection. Clothing, cuffs, triangle collisions, table legs, whole-character collisions, visual acting and continuous-time clearance still need review.
+
+## V24.3 two-character interaction prototype
+
+`interaction.py` adds a staged handshake and experimental frontal/side hug paths; `interaction_audition.py` assembles two original dressed characters from the shared body rig with different colors and subtle head geometry, expression and blink timing. Handshake was rendered at 30 FPS (78 distinct decoded frames); the proxy and visible hand QA independently checked 79 consecutive poses. The calibrated handshake has zero sampled penetrations deeper than 2 mm against the opposing donor. This does not certify whole-character or clothing collisions. Hug remains incomplete, especially approach/release and garment overlap.
+
+```sh
+blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_interaction.py -- --out handshake-proxy.json
+blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_visible_interaction.py -- --out handshake-visible.json
+blender -b -t 4 --python-exit-code 1 --python rig-v24/interaction_audition.py -- --out handshake-stills --samples 8
+blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_hug.py -- --out hug-proxy.json --side
+```
+
+See QA-V24.3-INTERACTION-2026-12-22.json for measured evidence. Do not use hug in production yet.

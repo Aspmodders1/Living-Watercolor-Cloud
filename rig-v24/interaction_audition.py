@@ -1,0 +1,43 @@
+"""Original dressed two-character technical audition, actual 3D renders."""
+import os,sys,json,math,argparse
+from pathlib import Path
+import bpy
+if os.environ.get('V19_PYDEPS'):sys.path.insert(0,os.environ['V19_PYDEPS'])
+import numpy as np
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+from audition import setup
+from demo import scene_setup,hide,camera
+from pose import pose_rig
+import interaction as I
+import kinematics as K
+def characters():
+    a=setup(0,True);b=setup(1,True)
+    return (a,b)
+def animate(pair,poses,t,duration):
+    for i,(data,pose) in enumerate(zip(pair,poses)):
+        rig,_,_,_,assets=data;pose_rig(rig,*pose[:2])
+        keys=assets['keys'];u=float(K.smooth(min(t/.6,(duration-t)/.6,1)))
+        keys['smile'].value=.11+.33*u
+        keys['squintL'].value=.08*u;keys['squintR'].value=.08*u
+        blink=math.exp(-((t-(.62+i*.31))/.065)**2)
+        keys['blinkL'].value=blink;keys['blinkR'].value=blink
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--action',choices=['handshake','hug','side_hug'],default='handshake');p.add_argument('--mode',choices=['stills','clip'],default='stills');p.add_argument('--width',type=int,default=480);p.add_argument('--height',type=int,default=480);p.add_argument('--samples',type=int,default=8);p.add_argument('--fps',type=int,default=30);args=p.parse_args(sys.argv[sys.argv.index('--')+1:])
+    out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+    scene,cam,table,chair,cup=scene_setup(args.width,args.height,args.samples,True,True);hide(table+chair+[cup],True);scene.view_settings.exposure=-.15
+    pair=characters()
+    duration=2.6 if args.action=='handshake' else 3.
+    fn={'handshake':I.handshake,'hug':I.hug,'side_hug':I.side_hug}[args.action]
+    if args.mode=='stills':
+        tests=[('approach',.50),('contact',duration/2),('detail',duration/2),('release',duration-.50)]
+    else:tests=[(f'{i:05d}',i/args.fps) for i in range(math.ceil(duration*args.fps))]
+    scene.render.fps=args.fps
+    for name,t in tests:
+        poses=fn(t)[0];animate(pair,poses,t,duration)
+        if name=='detail' and args.action=='handshake':camera(cam,(-.12,-1.28,1.32),(0,0,1.12),67)
+        elif name=='detail' and args.action=='side_hug':camera(cam,(1.45,2.1,1.50),(0,0,1.18),52)
+        else:camera(cam,(.25,-3.25,1.28),(0,0,1.12),48)
+        bpy.context.view_layer.update();scene.render.filepath=str(out/(name+'.png'));bpy.ops.render.render(write_still=True)
+    (out/'meta.json').write_text(json.dumps({'action':args.action,'mode':args.mode,'frames':len(tests),'fps':args.fps,'resolution':[args.width,args.height]},indent=2))
+if __name__=='__main__':main()

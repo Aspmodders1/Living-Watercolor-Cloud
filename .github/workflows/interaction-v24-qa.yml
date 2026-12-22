@@ -1,0 +1,42 @@
+name: V24.3 Handshake QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['rig-v24/interaction*.py', 'rig-v24/qa*interaction.py', 'rig-v24/audition.py', '.github/workflows/interaction-v24-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  interaction-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - name: Detect Blender Python version
+        id: abi
+        run: |
+          blender -b --python-expr "import sys; print('V24PY='+str(sys.version_info.major)+'.'+str(sys.version_info.minor))" | tee /tmp/v24-python.txt
+          version=$(sed -n 's/^V24PY=//p' /tmp/v24-python.txt | head -1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.abi.outputs.version }}
+      - run: |
+          python -m pip install --target "$RUNNER_TEMP/v24-pydeps" numpy pillow
+          echo "V19_PYDEPS=$RUNNER_TEMP/v24-pydeps" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$RUNNER_TEMP/v24-pydeps" >> "$GITHUB_ENV"
+      - name: Handshake proxy and visible hand surface QA
+        run: |
+          mkdir -p v24-interaction
+          blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_interaction.py -- --out v24-interaction/proxy.json
+          blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_visible_interaction.py -- --out v24-interaction/visible.json
+      - name: Render four actual two-character views
+        run: blender -b -t 4 --python-exit-code 1 --python rig-v24/interaction_audition.py -- --out v24-interaction/stills --samples 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V24.3-handshake-${{ github.run_number }}
+          path: v24-interaction/
+          retention-days: 7

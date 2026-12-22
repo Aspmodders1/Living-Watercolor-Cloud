@@ -19,13 +19,14 @@ from locomotion import walk
 from grip import cup as calibrated_cup
 from mathutils import Vector
 
-def setup():
-    rig=armature('Anaya V24 skeleton');q,w,report=repaired();q,labels=garment(q,w)
-    skin=material('Anaya skin matched to V23',(.29,.139,.077),.59,.06)
+def setup(variant=0,return_assets=False):
+    rig=armature('Anaya V24 skeleton' if variant==0 else 'Meera V24 skeleton');q,w,report=repaired();q,labels=garment(q,w)
+    skin_rgb=(.29,.139,.077) if variant==0 else (.37,.193,.115)
+    skin=material('Character skin matched to portrait',skin_rgb,.59,.06)
     shader=skin.node_tree.nodes.get('Principled BSDF')
     if 'Subsurface Weight' in shader.inputs:shader.inputs['Subsurface Weight'].default_value=.032
-    cloth=material('Deep teal woven fitted tunic',(.027,.082,.082),.88,.14)
-    pants=material('Charcoal navy fabric',(.045,.055,.067),.9,.10)
+    cloth=material('Woven fitted tunic',(.027,.082,.082) if variant==0 else (.34,.105,.048),.88,.14)
+    pants=material('Woven trousers',(.045,.055,.067) if variant==0 else (.11,.065,.048),.9,.10)
     shoe=material('Dark matte walking shoes',(.034,.026,.018),.84,.12)
     body=mesh('V24 dressed continuous donor body',q,D['faces'],[skin,cloth,pants,shoe],labels);bind(body,rig,w)
     sub=body.modifiers.new('Smooth body silhouette','SUBSURF');sub.levels=1;sub.render_levels=1
@@ -74,8 +75,14 @@ def setup():
     # Use one anatomical neck, fitted to a real open collar.
     # The previous overlapping skin cylinder caused a visible hard seam.
     from neckline import fitted_neck
-    P.VERT=fitted_neck(P.VERT)
-    trim=material('Muted blue-green woven collar trim',(.035,.105,.101),.87,.12)
+    original_portrait=P.VERT.copy()
+    P.VERT=fitted_neck(original_portrait)
+    if variant:
+        # A small original cheek/jaw variation, leaving the eyes and lips in place.
+        z=P.VERT[:,2];x=P.VERT[:,0]
+        weight=np.exp(-((z-1.567)/.037)**2)*np.clip((abs(x)-.045)/.035,0,1)
+        P.VERT[:,0]*=1+.09*weight
+    trim=material('Woven collar trim',(.035,.105,.101) if variant==0 else (.45,.16,.065),.87,.12)
     collar=loft('Fitted open woven collar',[
       ((0,.012,1.393),.104,.091,(0,0,1),{'chest':.45,'neck':.55}),
       ((0,.017,1.416),.088,.079,(0,0,1),{'neck':1.}),
@@ -109,7 +116,21 @@ def setup():
         fs += [tuple(reversed(range(num))),tuple(6*num+j for j in range(num))];ms += [0,0]
         ob=mesh('Fitted shoe '+side,vs,fs,[shoe,sole],ms);bind(ob,rig,[{'foot.'+side:1.}]*len(vs))
         sub=ob.modifiers.new('Rounded leather upper','SUBSURF');sub.levels=1;sub.render_levels=2
-    head,keys=P.add_head(rig);eyes=P.add_eyes(rig);P.add_hair(rig);brows=P.add_brows(rig);oral=P.add_oral(rig)
+    head,keys=P.add_head(rig);eyes=P.add_eyes(rig);cap,fibres=P.add_hair(rig);brows=P.add_brows(rig);oral=P.add_oral(rig)
+    P.VERT=original_portrait
+    if variant:
+        pigment=head.data.color_attributes['pigment']
+        for d in pigment.data:
+            c=np.asarray(d.color[:3]);d.color=(*np.clip(c*np.array([1.27,1.34,1.40]),0,1),1.)
+        # Original honey-brown tint rather than an identical hair colour.
+        mats=set(cap.data.materials)|set(fibres.data.materials)
+        for m in mats:
+            if not m or not m.node_tree:continue
+            for node in m.node_tree.nodes:
+                if node.type=='VALTORGB':
+                    for e in node.color_ramp.elements:
+                        c=np.array(e.color[:3]);e.color=(*np.clip(c*[1.8,1.5,1.25],0,1),1.)
+    if return_assets:return rig,body,q,report,{'visible':visible,'head':head,'keys':keys,'eyes':eyes,'brows':brows,'oral':oral,'collar':collar,'tunic':tunic}
     return rig,body,q,report
 
 def evaluate(body,rig,q):
