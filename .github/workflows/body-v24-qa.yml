@@ -1,0 +1,45 @@
+name: V24 Dressed Body and Motion QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['rig-v24/**', '.github/workflows/body-v24-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  body-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - name: Detect Blender Python version
+        id: abi
+        run: |
+          blender -b --python-expr "import sys; print('V24PY='+str(sys.version_info.major)+'.'+str(sys.version_info.minor))" | tee /tmp/v24-python.txt
+          version=$(sed -n 's/^V24PY=//p' /tmp/v24-python.txt | head -1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.abi.outputs.version }}
+      - run: |
+          python -m pip install --target "$RUNNER_TEMP/v24-pydeps" numpy pillow
+          echo "V19_PYDEPS=$RUNNER_TEMP/v24-pydeps" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$RUNNER_TEMP/v24-pydeps" >> "$GITHUB_ENV"
+      - name: Test 52 actual Blender posed meshes and render dressed stills
+        run: blender -b -t 4 --python-exit-code 1 --python rig-v24/audition.py -- --out v24-output/stills --samples 16
+      - name: Native 30 FPS single continuous walk clip
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python rig-v24/audition.py -- --out v24-output/walk --mode walk --fps 30 --seconds 1.18 --width 360 --height 640 --samples 8
+          ffmpeg -hide_banner -loglevel error -framerate 30 -i 'v24-output/walk/%05d.png' -vf 'nlmeans=s=2:p=5:r=9' -c:v libx264 -pix_fmt yuv420p -crf 19 -movflags +faststart v24-output/V24-Walk.mp4
+          ffmpeg -v error -i v24-output/V24-Walk.mp4 -f null -
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -of json v24-output/V24-Walk.mp4 > v24-output/walk-encode.json
+          cp v24-output/walk/body-qa.json v24-output/walk-body-qa.json
+          rm -rf v24-output/walk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V24-body-${{ github.run_number }}
+          path: v24-output/
+          retention-days: 7
