@@ -31,6 +31,7 @@ def main():
     p.add_argument("--width",type=int,default=270)
     p.add_argument("--height",type=int,default=480)
     p.add_argument("--samples",type=int,default=16)
+    p.add_argument("--art-v21",action="store_true",help="Opt in to the original V21 art pass")
     p.add_argument("--raw",action="store_true",help="Disable stable-seed denoising for technical comparison")
     p.add_argument("--audio-only",action="store_true",help="Run real cached-cue audio QA but do not render video")
     args=p.parse_args()
@@ -51,7 +52,7 @@ def main():
     frames=out/"frames";frames.mkdir(exist_ok=False)
     subprocess.run(["blender","-b","-t","4","--python-exit-code","1","--python",str(ROOT/"rig-v19/demo.py"),
                     "--","--out",str(frames),"--mode","full","--width",str(args.width),"--height",str(args.height),
-                    "--fps",str(args.fps),"--samples",str(args.samples),"--plan",str(normalized)]+([] if args.raw else ["--quality"]),check=True)
+                    "--fps",str(args.fps),"--samples",str(args.samples),"--plan",str(normalized)]+([] if args.raw else ["--quality"])+(["--art-v21"] if args.art_v21 else []),check=True)
     trace=json.loads((frames/"trace.json").read_text())
     assert len(trace)==qa["frames"]
     raw_timing=json.loads((frames/"audio-timing.json").read_text())
@@ -98,7 +99,7 @@ def main():
     assert Fraction(v["avg_frame_rate"])==args.fps
     assert (v["width"],v["height"])==(args.width,args.height)
     assert abs(float(v["duration"])-float(a["duration"]))<=1/args.fps
-    qa.update(video_rendered=True,denoising=method!="raw",denoising_method=method,cycles_samples=args.samples,width=args.width,height=args.height,encoded_fps=v["avg_frame_rate"],encoded_video_frames=int(v["nb_frames"]),encoded_duration_seconds=float(v["duration"]),
+    qa.update(video_rendered=True,art_v21=args.art_v21,denoising=method!="raw",denoising_method=method,cycles_samples=args.samples,width=args.width,height=args.height,encoded_fps=v["avg_frame_rate"],encoded_video_frames=int(v["nb_frames"]),encoded_duration_seconds=float(v["duration"]),
               encoded_audio_duration_seconds=float(a["duration"]),decode_ok=True)
     (out/"qa.json").write_text(json.dumps(qa,indent=2))
     print(json.dumps(qa,indent=2))

@@ -1,0 +1,8 @@
+{
+  "title": "V21 art pass: walking, Hindi dialogue and silent reaction",
+  "shots": [
+    {"action":"walk","seconds":0.4},
+    {"action":"speech","seconds":2.04},
+    {"action":"face","seconds":0.25}
+  ]
+}

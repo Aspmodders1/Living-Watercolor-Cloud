@@ -12,6 +12,8 @@ import kinematics as K
 from rig_mesh import material,armature,clothes,material_set,pose_rig,sphere,mesh
 from face_rig import make_face,make_hair,set_face
 from speech import Speech
+from art_v21 import make_hair_v21,textile,apply_secondary
+from acting_v21 import reaction,speech_act
 
 def cube(name,loc,scale,mat,bevel=.02):
     bpy.ops.mesh.primitive_cube_add(size=1,location=loc);o=bpy.context.object;o.name=name;o.dimensions=scale;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.data.materials.append(mat)
@@ -21,7 +23,7 @@ def cube(name,loc,scale,mat,bevel=.02):
     return o
 def plain_sphere(name,loc,scale,mat):
     return sphere(name,loc,scale,mat)
-def scene_setup(width=480,height=720,samples=16,quality=False):
+def scene_setup(width=480,height=720,samples=16,quality=False,art=False):
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
     scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=samples;scene.cycles.use_denoising=False;scene.cycles.max_bounces=4;scene.cycles.diffuse_bounces=2;scene.cycles.glossy_bounces=2
     scene['quality_method']='raw'
@@ -53,9 +55,9 @@ def scene_setup(width=480,height=720,samples=16,quality=False):
         scene.view_settings.view_transform='Filmic'
     if hasattr(scene,'eevee'): scene.eevee.taa_render_samples=samples
     floor=material('paper clay ground',(.19,.14,.10),.94,.28);wall=material('ochre lime plaster',(.33,.205,.12),.96,.28);wood=material('dark teak',(.12,.057,.025),.85,.25)
-    cube('ground',(0,0,-.07),(16,16,.14),floor,.015)
-    cube('back plaster wall',(0,3.2,1.78),(12,.25,3.8),wall)
-    cube('wall baseboard',(0,3.04,.12),(12,.09,.23),wood,.01)
+    cube('ground',(0,0,-.07),((30,30,.14) if art else (16,16,.14)),floor,.015)
+    cube('back plaster wall',((0,3.2,3.40) if art else (0,3.2,1.78)),((26,.25,7.) if art else (12,.25,3.8)),wall)
+    cube('wall baseboard',(0,3.04,.12),((26,.09,.23) if art else (12,.09,.23)),wood,.01)
     # Soft wall relief and window, kept outside the animation path.
     for x in [-2.8,2.8]:
         cube('window frame',(x,3.01,1.90),(1.14,.15,1.47),wood)
@@ -87,14 +89,19 @@ def scene_setup(width=480,height=720,samples=16,quality=False):
     def light(name,loc,color,energy,size,target):
         data=bpy.data.lights.new(name,'AREA');data.energy=energy;data.color=color;data.shape='DISK';data.size=size
         o=bpy.data.objects.new(name,data);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
-    light('warm window key',(-3.3,-4.0,5.1),(1,.78,.54),650,4.,(0,0,1.05))
-    light('cool fill',(3,-2.1,3.0),(.50,.71,1),190,3.,(0,0,1.0))
-    light('rear rim',(.2,2.0,4.0),(1,.54,.25),410,2.3,(0,0,1.45))
+    light('warm window key',(-3.3,-4.0,5.1),((1,.86,.70) if art else (1,.78,.54)),(610 if art else 650),(4.5 if art else 4.),(0,0,1.05))
+    light('cool fill',(3,-2.1,3.0),((.66,.80,1) if art else (.50,.71,1)),(230 if art else 190),(4. if art else 3.),(0,0,1.0))
+    light('rear rim',(.2,2.0,4.0),((1,.74,.44) if art else (1,.54,.25)),(300 if art else 410),(3. if art else 2.3),(0,0,1.45))
     camd=bpy.data.cameras.new('Cinema');cam=bpy.data.objects.new('Cinema',camd);bpy.context.collection.objects.link(cam);scene.camera=cam
     return scene,cam,furniture,chair,cup
-def character(name,variant=0):
+def character(name,variant=0,art=False):
     before=set(bpy.data.objects);rig=armature(name+' skeleton');m=material_set(name,variant);clothes(name,rig,m)
-    face=make_face(name,rig,m);make_hair(name,rig,m,variant)
+    face=make_face(name,rig,m,art=art)
+    if art:
+        cap,face['hair_secondary']=make_hair_v21(name,rig,m,variant)
+        face['hair_cap']=cap
+        face['cloth_secondary']=textile(name,rig,m)
+    else:make_hair(name,rig,m,variant)
     objs=[o for o in bpy.data.objects if o not in before]
     return rig,face,objs
 def hide(items,flag):
@@ -102,12 +109,12 @@ def hide(items,flag):
 def camera(cam,loc,target,lens=45):
     cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens
 def run():
-    p=argparse.ArgumentParser();p.add_argument('--out',default='/tmp/v19');p.add_argument('--mode',choices=['still','sample','full','audition','cloud','motion-qa'],default='sample');p.add_argument('--width',type=int,default=360);p.add_argument('--height',type=int,default=640);p.add_argument('--fps',type=int,default=30);p.add_argument('--samples',type=int,default=12);p.add_argument('--wav');p.add_argument('--alignment');p.add_argument('--plan',type=Path);p.add_argument('--quality',action='store_true');p.add_argument('--quality-seed',type=int,default=31);p.add_argument('--motion-action',choices=['walk','run','turn','sit','stand','cup','handshake','hug','face'],default='walk');p.add_argument('--motion-seconds',type=float,default=.4)
+    p=argparse.ArgumentParser();p.add_argument('--out',default='/tmp/v19');p.add_argument('--mode',choices=['still','sample','full','audition','cloud','motion-qa'],default='sample');p.add_argument('--width',type=int,default=360);p.add_argument('--height',type=int,default=640);p.add_argument('--fps',type=int,default=30);p.add_argument('--samples',type=int,default=12);p.add_argument('--wav');p.add_argument('--alignment');p.add_argument('--plan',type=Path);p.add_argument('--quality',action='store_true');p.add_argument('--quality-seed',type=int,default=31);p.add_argument('--motion-action',choices=['walk','run','turn','sit','stand','cup','handshake','hug','face'],default='walk');p.add_argument('--motion-seconds',type=float,default=.4);p.add_argument('--art-v21',action='store_true');p.add_argument('--still-action',choices=['face','walk','turn','cup','speech','hug'],default='face');p.add_argument('--still-time',type=float,default=.18)
     args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
-    scene,cam,table,chair,cup=scene_setup(args.width,args.height,args.samples,args.quality);a,fa,aa=character('Anaya',0);b,fb,bb=character('Isha',1)
+    scene,cam,table,chair,cup=scene_setup(args.width,args.height,args.samples,args.quality,args.art_v21);a,fa,aa=character('Anaya',0,args.art_v21);b,fb,bb=character('Isha',1,args.art_v21)
     scene.cycles.seed=args.quality_seed
     scene.render.fps=args.fps
-    (out/'quality-render.json').write_text(json.dumps({'method':str(scene['quality_method']),'samples':args.samples,'seed':scene.cycles.seed,'fps':args.fps},indent=2))
+    (out/'quality-render.json').write_text(json.dumps({'method':str(scene['quality_method']),'samples':args.samples,'seed':scene.cycles.seed,'fps':args.fps,'art_v21':args.art_v21},indent=2))
     extra=[]
     # Motion and reaction shot sequence. Character's identity and geometry
     # stay constant through every cut; no separate sticker faces.
@@ -163,10 +170,21 @@ def run():
             shape=(.16+.55*math.sin(t*9)**2,.38*math.sin(t*4)**2,.20*math.sin(t*6)**2)
             gaze=(.008*math.sin(t*1.8),.002*math.sin(t*2))
             camera(cam,(.35,-2.0,1.78),(0,-.035,1.735),92)
+        if args.art_v21:
+            if action=='face':
+                emotion,shape,gaze=reaction(t,d)
+            elif action=='speech':
+                emotion,gaze=speech_act(t,d)
+            apply_secondary(fa,action,t)
+            if action in ('hug','handshake'):apply_secondary(fb,action,t)
+            cam.data.dof.use_dof=action in ('face','speech')
+            if cam.data.dof.use_dof:
+                cam.data.dof.focus_distance=(cam.location-Vector((0,-.075,1.74))).length
+                cam.data.dof.aperture_fstop=9.
         pose_rig(a,*q[:2]);set_face(fa,shape,emotion,t,gaze,closure=closure,teeth=teeth,tongue=tongue)
         bpy.context.view_layer.update()
     if args.mode=='still':
-        state('face',.18,3.);scene.render.filepath=str(out/'face.png');bpy.ops.render.render(write_still=True);return
+        state(args.still_action,args.still_time,3.);scene.render.filepath=str(out/'face.png');bpy.ops.render.render(write_still=True);return
     frame=0;trace=[];audio_start=None
     for shot_index,(action,d) in enumerate(seq):
         count=extra[shot_index] if extra else 0

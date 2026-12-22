@@ -12,7 +12,8 @@ from face_rig import set_face
 from speech import Speech
 def main():
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-    rig,f,objs=character('QA')
+    art='--art-v21' in sys.argv
+    rig,f,objs=character('QA',art=art)
     skin=[o for o in objs if o.type=='MESH' and any(m.type=='ARMATURE' for m in o.modifiers)]
     checked=0
     for ob in skin:
@@ -51,7 +52,39 @@ def main():
     dg=bpy.context.evaluated_depsgraph_get();m=fn.evaluated_get(dg).to_mesh();a=np.empty(len(m.vertices)*3,np.float32);m.vertices.foreach_get('co',a);fn.evaluated_get(dg).to_mesh_clear()
     assert np.all(np.isfinite(a)) and len(a)==basis.size
     speech=Speech()
-    q={'status':'PASS','bones':len(rig.data.bones),'skinned_mesh_objects':len(skin),'normalized_vertices':checked,'evaluated_meshes':n,'pose_count':len(poses),'max_bone_head_error_m':max_error,'face_vertices':len(fn.data.vertices),'face_shape_keys':list(f['keys']),'verified_hindi_audio_samples':speech.samples,'limitations':['Procedural stylized prototype, not reference-equivalent professional art','No automatic retarget of all V18 painted designs','Finger cylinder constraints are analytic; full mesh collision simulation is not implemented','No cloth or hair dynamics yet']}
+    art_checks={}
+    if art:
+        from art_v21 import scalp_point,apply_secondary
+        from face_rig import surface
+        from acting_v21 import speech_act
+        first=f['hair_cap'];assert len(first.data.vertices)==96*31
+        # Coverage margin from corresponding original scalp surface.
+        minimum=10.
+        for i in range(31):
+            u=i/30
+            for j in range(96):
+                angle=2*math.pi*j/96;c=math.cos(angle);part=math.atan2(math.sin(angle-.25),math.cos(angle-.25))
+                edge=.043+.095*max(0,c)**1.2-.145*max(0,-c)**1.2+.026*math.exp(-(part/.50)**2)*max(0,c)
+                z=.213+u*(edge-.213)
+                q0=surface(angle,z);q1=scalp_point(angle,u)
+                margin=np.dot(q1-q0,[math.sin(angle),-math.cos(angle),0.])
+                minimum=min(minimum,margin)
+        assert minimum>.004
+        assert len(f['cloth_secondary'])==3 and len(f['hair_secondary'])==2
+        apply_secondary(f,'walk',.25)
+        assert any(abs(k.value)>.01 for k in f['cloth_secondary'])
+        assert any(abs(k.value)>.01 for k in f['hair_secondary'])
+        # The independent acting envelope must not alter verified phoneme controls.
+        for t in np.linspace(0.,speech.seconds,120):
+            shape,seal,teeth,tongue,phone,viseme=speech.frame(float(t))
+            set_face(f,shape,'worried',t,closure=seal,teeth=teeth,tongue=tongue)
+            old=[f['keys'][x].value for x in ('jaw','round','wide','press')]
+            emotion,gaze=speech_act(float(t),speech.seconds)
+            set_face(f,shape,emotion,t,gaze,closure=seal,teeth=teeth,tongue=tongue)
+            new=[f['keys'][x].value for x in ('jaw','round','wide','press')]
+            assert np.allclose(old,new,atol=1e-7)
+        art_checks={'scalp_vertices':len(first.data.vertices),'minimum_radial_scalp_margin_m':minimum,'cloth_secondary_keys':len(f['cloth_secondary']),'hair_secondary_keys':len(f['hair_secondary']),'phoneme_control_samples_unchanged':120}
+    q={'status':'PASS','art_v21':art,'art_checks':art_checks,'bones':len(rig.data.bones),'skinned_mesh_objects':len(skin),'normalized_vertices':checked,'evaluated_meshes':n,'pose_count':len(poses),'max_bone_head_error_m':max_error,'face_vertices':len(fn.data.vertices),'face_shape_keys':list(f['keys']),'verified_hindi_audio_samples':speech.samples,'limitations':['Procedural stylized prototype, not reference-equivalent professional art','No automatic retarget of all V18 painted designs','Finger cylinder constraints are analytic; full mesh collision simulation is not implemented','V21 has bounded procedural secondary motion, not physical cloth/hair simulation' if art else 'No cloth or hair dynamics yet']}
     print(json.dumps(q,indent=2))
     if '--' in sys.argv:Path(sys.argv[sys.argv.index('--')+1]).write_text(json.dumps(q,indent=2))
 main()
