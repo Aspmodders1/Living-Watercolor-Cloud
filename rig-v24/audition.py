@@ -19,7 +19,7 @@ from locomotion import walk
 from grip import cup as calibrated_cup
 from mathutils import Vector
 
-def setup(variant=0,return_assets=False):
+def setup(variant=0,return_assets=False,fitted_cloth=False):
     rig=armature('Anaya V24 skeleton' if variant==0 else 'Meera V24 skeleton');q,w,report=repaired();q,labels=garment(q,w)
     skin_rgb=(.29,.139,.077) if variant==0 else (.37,.193,.115)
     skin=material('Character skin matched to portrait',skin_rgb,.59,.06)
@@ -37,7 +37,7 @@ def setup(variant=0,return_assets=False):
     vf=[];vm=[]
     for f,label in zip(D['faces'],labels):
         idx=list(f);z=float(q[idx,2].mean())
-        if (label==0 or (label==1 and af[idx].mean()>.50) or (label==2 and .105<z<.955) or (label==1 and z<1.02 and af[idx].mean()<.35)):
+        if ((fitted_cloth and label in (0,1,2)) or (label==0 or (label==1 and af[idx].mean()>.50) or (label==2 and .105<z<.955) or (label==1 and z<1.02 and af[idx].mean()<.35))):
             vf.append(f);vm.append(label)
     # Relax the trouser fabric circumferentially around the actual leg axis.
     visual_q=q.copy()
@@ -51,9 +51,15 @@ def setup(variant=0,return_assets=False):
             candidates.append((np.linalg.norm(point-center),center))
         _,center=min(candidates,key=lambda x:x[0]);rad=point-center
         extra=.015*(.30+.70*np.clip((point[2]-.12)/.65,0,1))*np.clip((.96-point[2])/.10,0,1)
-        visual_q[i]+=K.unit(rad)*extra
+        visual_q[i]+=K.unit(rad)*extra*(.35 if fitted_cloth else 1.)
+    if fitted_cloth:
+        from cloth_motion import fit_top
+        visual_q=fit_top(visual_q,w,vf,vm)
     visible=mesh('Exposed arms and trouser panels',visual_q,vf,[skin,cloth,pants,shoe],vm);bind(visible,rig,w)
     sm=visible.modifiers.new('Panel smoothing','SUBSURF');sm.levels=1;sm.render_levels=1
+    if fitted_cloth:
+        from cloth_motion import add_folds
+        cloth_keys=add_folds(visible,visual_q,w,vf,vm)
     # Loose original tunic over the fitted donor shell: cloth conceals
     # anatomical contour, with weighted shoulder line and a relaxed hem.
     rings=[]
@@ -72,6 +78,7 @@ def setup(variant=0,return_assets=False):
     bm.to_mesh(tunic.data);bm.free();tunic.data.update()
     sm=tunic.modifiers.new('Woven cloth silhouette','SUBSURF');sm.levels=1;sm.render_levels=2
     solid=tunic.modifiers.new('Fabric thickness','SOLIDIFY');solid.thickness=.003;solid.offset=-1
+    if fitted_cloth:tunic.hide_render=True
     # Use one anatomical neck, fitted to a real open collar.
     # The previous overlapping skin cylinder caused a visible hard seam.
     from neckline import fitted_neck
@@ -84,7 +91,7 @@ def setup(variant=0,return_assets=False):
         P.VERT[:,0]*=1+.09*weight
     trim=material('Woven collar trim',(.035,.105,.101) if variant==0 else (.45,.16,.065),.87,.12)
     collar=loft('Fitted open woven collar',[
-      ((0,.012,1.393),.104,.091,(0,0,1),{'chest':.45,'neck':.55}),
+      ((0,.000,1.372 if fitted_cloth else 1.393),.104,.091,(0,0,1),{'chest':.45,'neck':.55}),
       ((0,.017,1.416),.088,.079,(0,0,1),{'neck':1.}),
       ((0,.020,1.453),.080,.074,(0,0,1),{'neck':1.}),
       ((0,.020,1.470),.078,.072,(0,0,1),{'neck':1.})],trim,rig,64)
@@ -100,6 +107,7 @@ def setup(variant=0,return_assets=False):
             rings.append((e+(wrist-e)*u,rad,rad*.91,axis,{'forearm.'+side:1.}))
         cuff=loft('Woven sleeve cuff '+side,rings,trim,rig,40)
         sm=cuff.modifiers.new('Rounded cuff','SUBSURF');sm.levels=1;sm.render_levels=1
+        if fitted_cloth:cuff.hide_render=True
     # Model real shoe upper and sole as one snug rounded surface, hiding
     # individual donor toes without enormous toy-like spheres.
     sole=material('Shoe rubber sole',(.022,.018,.014),.92,.06)
@@ -130,7 +138,7 @@ def setup(variant=0,return_assets=False):
                 if node.type=='VALTORGB':
                     for e in node.color_ramp.elements:
                         c=np.array(e.color[:3]);e.color=(*np.clip(c*[1.8,1.5,1.25],0,1),1.)
-    if return_assets:return rig,body,q,report,{'visible':visible,'head':head,'keys':keys,'eyes':eyes,'brows':brows,'oral':oral,'collar':collar,'tunic':tunic}
+    if return_assets:return rig,body,q,report,{'visible':visible,'head':head,'keys':keys,'eyes':eyes,'brows':brows,'oral':oral,'collar':collar,'tunic':tunic,'cloth_keys':cloth_keys if fitted_cloth else None}
     return rig,body,q,report
 
 def evaluate(body,rig,q):

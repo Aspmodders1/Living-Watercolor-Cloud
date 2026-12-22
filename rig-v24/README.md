@@ -41,3 +41,18 @@ blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_hug.py -- --out hug-pro
 ```
 
 See QA-V24.3-INTERACTION-2026-12-22.json for measured evidence. Do not use hug in production yet.
+
+## V24.4 staged side embrace with continuous cloth
+
+`embrace.py` provides a four-phase friendly side embrace: approach using sequential planted-foot steps, raise hands in separate horizontal/depth lanes, reach behind partner, settle onto fitted clothing, release in reverse. `cloth_motion.py` supplies an alternative joined shirt/sleeve/trouser panel, eased torso and collar, and pose-driven fabric tension/sway morphs that do not alter the exposed skin base vertices. The V24.3 handshake and earlier cup retain their prior wardrobe. This is a side embrace, not a complete frontal hug.
+
+```sh
+blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_embrace.py -- --out embrace-donor.json --verify
+blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_visible_embrace.py -- --out embrace-visible.json --verify
+blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_cloth_motion.py -- --out embrace-cloth.json
+blender -b -t 4 --python-exit-code 1 --python rig-v24/interaction_audition.py -- --action embrace --out embrace-stills --samples 8
+blender -b -t 4 --python-exit-code 1 --python rig-v24/interaction_audition.py -- --action embrace --mode clip --out embrace-clip --fps 30 --width 300 --height 300 --samples 4
+ffmpeg -framerate 30 -i embrace-clip/%05d.png -vf 'nlmeans=s=2:p=5:r=9' -c:v libx264 -pix_fmt yuv420p -movflags +faststart embrace.mp4
+```
+
+Final sampled pose QA is in QA-V24.4-EMBRACE-2026-12-22.json. The donor and actual visible cloth/skin panel each pass 145 samples at 30 FPS; the actual two panels have zero BVH overlap pairs, zero sampled penetration >2 mm, and held near-contact counts of at least 54/31 per character. Contact means sampled clearance within 4 mm, not a simulated force. No measured planted ankle motion. Fabric morphs move only shirt interior at the raw key level, with measured 2.526 mm maximum difference on the evaluated posed mesh; this is not physical cloth simulation. Head/collar/shoes, self-intersection, friction/contact pressure, continuous-time collision, photorealism, and frontal hug remain unverified. The character silhouette and neck/hem finish are still stylized.
