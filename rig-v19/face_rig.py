@@ -21,7 +21,21 @@ def surface(theta,z,art=False):
     bump-=(.012 if art else .021)*(G(x,z,.067,.028,.047,.027)+G(x,z,-.067,.028,.047,.027))
     bump+=.008*(G(x,z,.068,.066,.056,.019)+G(x,z,-.068,.066,.056,.019))
     return np.array([x,y-front*bump,Z+z])
-def make_face(name,rig,m,art=False):
+def eye_patch(name,ec,radius,offset,mat,rig):
+    from profile_v22 import eye_patch_points
+    N=48;R=5
+    verts=[ec.copy()];faces=[]
+    for k in range(1,R+1):
+        for j in range(N):
+            a=2*PI*j/N
+            verts.append(ec+np.array([radius*k/R*math.cos(a),0.,radius*k/R*math.sin(a)]))
+    for j in range(N):faces.append((0,1+j,1+(j+1)%N))
+    for k in range(R-1):
+        a=1+k*N;b=a+N
+        for j in range(N):faces.append((a+j,b+j,b+(j+1)%N,a+(j+1)%N))
+    return rigid(mesh(name,eye_patch_points(verts,ec,offset=offset),faces,[mat]),rig,'head')
+
+def make_face(name,rig,m,art=False,cinema=False):
     N=96;off=7;lo=7;hi=11 # hole from z=-.095 to -.045, theta ±26.25 degrees
     vs=[];fs=[];mi=[];eye_regions=[(14,18,36,46,-1),(14,18,50,60,1)]
     for z in ZS:
@@ -58,7 +72,7 @@ def make_face(name,rig,m,art=False):
                 x=.053*c;z=center+(.020 if s>0 else .017)*s;y=-.143+.020*c*c
                 q=.60*np.array([x,y,z])+.40*np.array([x0,y0,z0])
             elif layer==1:
-                x=.047*c;z=center+(.011 if s>0 else .014)*s;z+=.0025*max(0,s)*math.cos(c*2*PI);y=-.140+.019*c*c
+                x=.047*c;z=center+(.011 if s>0 else .014)*s;z+=(.0034 if cinema else .0025)*max(0,s)*math.cos(c*2*PI);y=-.140+.019*c*c
                 q=np.array([x,y,z])
             elif layer==2:
                 x=.043*c;z=center+.0015*s;y=-.143+.020*c*c
@@ -75,7 +89,7 @@ def make_face(name,rig,m,art=False):
     # The two movable eyelid edges are part of this skinned head mesh.
     eye_indices={}
     def orb_edge(ec,a,opening):
-        c,s=math.cos(a),math.sin(a);x=ec[0]+(.032 if art else .039)*c;z=ec[2]+((.0145 if s>0 else .0115) if art else (.019 if s>0 else .015))*s*opening
+        c,s=math.cos(a),math.sin(a);x=ec[0]+(.032 if art else .039)*c;z=ec[2]+(((.0125 if s>0 else .0105) if cinema else (.0145 if s>0 else .0115)) if art else (.019 if s>0 else .015))*s*opening
         dx=(x-ec[0])/(.036 if art else .041);dz=(z-ec[2])/(.024 if art else .027)
         y=ec[1]-(.031 if art else .033)*math.sqrt(max(.006,1-dx*dx-dz*dz))-.0035
         return np.array([x,y,z])
@@ -117,7 +131,7 @@ def make_face(name,rig,m,art=False):
         tint=np.array(m['skin'].diffuse_color[:3]) + cheek*np.array([.083,-.035,-.020])+warmth*np.array([.053,-.021,-.012])
         if i in li:
             level,_=li[i];w=[.08,.53,.78,.90][level]
-            tint=(1-w)*tint+w*np.array([.37,.102,.075])
+            tint=(1-w)*tint+w*np.array([.30,.111,.084] if cinema else [.37,.102,.075])
         if i in ei:
             ec,a,g=ei[i];w=g*g*max(0,math.sin(a))*.15
             tint=(1-w)*tint+w*np.array([.22,.074,.045])
@@ -125,7 +139,7 @@ def make_face(name,rig,m,art=False):
         colors.data[i].color=(*np.clip(tint*grain,0,1),1)
     ob.shape_key_add(name='Basis')
     keys={}
-    for key in ['jaw','smile','sad','round','wide','press','brow','cheek','fear','blink','eye_wide','squint']:
+    for key in ['jaw','smile','sad','round','wide','press','brow','cheek','fear','blink','eye_wide','squint']+(['inner_brow','brow_asym'] if cinema else []):
         sk=ob.shape_key_add(name=key);keys[key]=sk;sk.slider_min=0;sk.slider_max=1
         for i,p in enumerate(verts):
             x,y,z=np.asarray(p);zz=z-Z;front=max(0,min(1,-y/.085))
@@ -141,6 +155,8 @@ def make_face(name,rig,m,art=False):
             if key=='wide':dx=.17*x*mouth
             if key=='press':dz=(center-z)*.35*mouth
             if key=='brow':dz=.012*front*(G(x,zz,.065,.061,.055,.025)+G(x,zz,-.065,.061,.055,.025))
+            if key=='inner_brow':dz=.006*front*(G(x,zz,.032,.063,.029,.018)+G(x,zz,-.032,.063,.029,.018))
+            if key=='brow_asym':dz=.008*front*(G(x,zz,.067,.063,.050,.020)-G(x,zz,-.067,.063,.050,.020))
             if key=='cheek':dy=-.010*front*(G(x,zz,.097,-.035,.046,.04)+G(x,zz,-.097,-.035,.046,.04))
             if key=='fear':dz=-.005*mouth*(abs(x)/.055)**1.5;dx=.08*x*mouth
             if i in li:
@@ -153,6 +169,14 @@ def make_face(name,rig,m,art=False):
                 if key=='wide':dx=.18*x*w;dz=.003*s*w
             if i in ei and key in ('blink','eye_wide','squint'):
                 ec,a,g=ei[i];new=orb_edge(ec,a,{'blink':.005,'eye_wide':1.26,'squint':.63}[key]);old=orb_edge(ec,a,1.);dx,dy,dz=(new-old)*g
+                if cinema:
+                    # Project moving lid skin outside the sclera again after
+                    # deformation. Linear interpolation alone can penetrate
+                    # the curved globe and reveal white slivers on a blink.
+                    inside=1-((x+dx-ec[0])/.036)**2-((z+dz-ec[2])/.024)**2
+                    if inside>0:
+                        clearance=.0055 if key=='blink' else .004
+                        dy=min(dy,ec[1]-.031*math.sqrt(inside)-clearance-y)
             sk.data[i].co=(x+dx,y+dy,z+dz)
     # Interior tooth row and tongue are real geometry behind the mesh hole.
     teeth=[]
@@ -165,8 +189,12 @@ def make_face(name,rig,m,art=False):
     for s in (-1,1):
         ec=np.array([s*.066,-.105,Z+.027]);rad=np.array([.036,.031,.024] if art else [.041,.033,.027])
         scl=sphere(name+' sclera',ec,rad,m['white'],rig,'head')
-        iris=sphere(name+' iris',ec+np.array([0,(-.029 if art else -.031),0]),((.0165 if art else .016),.005,(.0165 if art else .016)),m['iris'],rig,'head',24,16)
-        pupil=sphere(name+' pupil',ec+np.array([0,(-.033 if art else -.035),0]),((.0085 if art else .0075),.003,(.0085 if art else .0075)),m['pupil'],rig,'head',24,16)
+        if cinema:
+            iris=eye_patch(name+' iris',ec,.014,.00055,m['iris'],rig)
+            pupil=eye_patch(name+' pupil',ec,.0067,.0009,m['pupil'],rig)
+        else:
+            iris=sphere(name+' iris',ec+np.array([0,(-.030 if cinema else (-.029 if art else -.031)),0]),((.014 if cinema else (.0165 if art else .016)),(.0028 if cinema else .005),(.014 if cinema else (.0165 if art else .016))),m['iris'],rig,'head',24,16)
+            pupil=sphere(name+' pupil',ec+np.array([0,(-.033 if art else -.035),0]),((.0067 if cinema else (.0085 if art else .0075)),(.0018 if cinema else .003),(.0067 if cinema else (.0085 if art else .0075))),m['pupil'],rig,'head',24,16)
         # Save base coordinates for iris/pupil gaze deformation.
         eyes.append((ec,iris,pupil,np.array([v.co[:] for v in iris.data.vertices]),np.array([v.co[:] for v in pupil.data.vertices])))
         pts=[]
@@ -181,7 +209,7 @@ def make_face(name,rig,m,art=False):
         sphere(name+' earring',(s*.162,-.019,Z-.058),(.013,.013,.021),m['gold'],rig,'head',20,14)
         sphere(name+' nostril',(s*.021,-.154,Z-.047),((.006 if art else .009),(.002 if art else .003),(.0025 if art else .004)),m['lip'],rig,'head',16,10)
     sphere(name+' bindi',(0,-.135,Z+.067),((.008 if art else .010),.004,(.008 if art else .010)),m['bindi'],rig,'head',20,12)
-    return {'ob':ob,'keys':keys,'eyes':eyes,'lids':lids,'brows':brows,'tongue':tongue,'tongue_basis':np.array([v.co[:] for v in tongue.data.vertices])}
+    return {'ob':ob,'keys':keys,'eyes':eyes,'lids':lids,'brows':brows,'tongue':tongue,'tongue_basis':np.array([v.co[:] for v in tongue.data.vertices]),'lid_indices':[(i,(-1 if ec[0]<0 else 1)) for i,(ec,a,g) in ei.items() if g==1.],'eye_ring_indices':[(i,tuple(ec)) for i,(ec,a,g) in ei.items()]}
 def make_hair(name,rig,m,variant=0):
     # Sculpted continuous cap with a natural irregular side-part, higher in
     # front than at the rear, plus layered locks. No painted transparency.
@@ -220,7 +248,7 @@ def make_hair(name,rig,m,variant=0):
     for j in range(7):
         a=j*2*PI/7;pts=[(.081*math.sin(a+i*.15),by+.056*math.sin(PI*i/30),bz+.079*math.cos(a+i*.15)) for i in range(31)]
         tube(name+' bun lock',pts,.008,m['hairhigh'] if j%3==0 else m['hair'],rig,'head')
-def set_face(f,shape=(0.,0.,0.),emotion='calm',t=0.,gaze=(0.,0.),blink=None,closure=None,teeth=.0,tongue=.0):
+def set_face(f,shape=(0.,0.,0.),emotion='calm',t=0.,gaze=(0.,0.),blink=None,closure=None,teeth=.0,tongue=.0,nuance=(0.,0.)):
     # shape tuple from existing phoneme track: open, round, wide (adapter
     # normalizes independently). Emotion has its own channels.
     op,rd,wd=map(lambda x:float(np.clip(x,0,1)),shape)
@@ -238,19 +266,30 @@ def set_face(f,shape=(0.,0.,0.),emotion='calm',t=0.,gaze=(0.,0.),blink=None,clos
         blink=math.exp(-(dt/.057)**2)
     # Tongue articulation is a true volumetric surface inside the lips.
     arr=f['tongue_basis'].copy();arr[:,2]+=.010*tongue-.009*op;arr[:,1]-=.009*tongue
-    f['tongue'].data.vertices.foreach_set('co',arr.astype(np.float32).ravel());f['tongue'].data.update()
+    mapper=f.get('profile_map',lambda x:x)
+    f['tongue'].data.vertices.foreach_set('co',mapper(arr).astype(np.float32).ravel());f['tongue'].data.update()
     eye_open=(1+.22*fe-.12*sm)*max(.015,1-blink)
     gx,gz=gaze;gx=float(np.clip(gx,-.010,.010));gz=float(np.clip(gz,-.006,.006))
     for ec,iris,pupil,iv,pv in f['eyes']:
         # Curvature follows ellipsoid rather than sliding decal in screen space.
         yoff=.024*((gx/.041)**2+(gz/.027)**2)
         for ob,arr in [(iris,iv),(pupil,pv)]:
-            co=arr+np.array([gx,yoff,gz]);ob.data.vertices.foreach_set('co',co.astype(np.float32).reshape(-1));ob.data.update()
+            if f.get('cinema_v22',False):
+                from profile_v22 import eye_patch_points
+                co=eye_patch_points(arr,ec,(gx,gz),.00055 if ob==iris else .0009)
+            else:co=arr+np.array([gx,yoff,gz])
+            ob.data.vertices.foreach_set('co',mapper(co).astype(np.float32).reshape(-1));ob.data.update()
     f['keys']['blink'].value=float(np.clip(blink,0,1))
     f['keys']['eye_wide'].value=float(np.clip(fe*(1-blink),0,1))
     f['keys']['squint'].value=float(np.clip(sm*.43*(1-blink),0,1))
+    asym,inner=nuance
+    if 'inner_brow' in f['keys']:
+        f['keys']['inner_brow'].value=float(np.clip(inner,0,1))
+        f['keys']['brow_asym'].slider_min=-1.
+        f['keys']['brow_asym'].value=float(np.clip(asym,-1,1))
     for ob,arr,s in f['brows']:
         q=arr.copy();u=np.clip((q[:,0]-s*.066)/.046,-1,1)
         q[:,2]+=.010*br+.009*sa*(-s*u)+.007*fe
-        ob.data.vertices.foreach_set('co',q.astype(np.float32).ravel());ob.data.update()
+        if 'inner_brow' in f['keys']:q[:,2]+=.008*asym*s+.006*inner*np.exp(-((q[:,0]-s*.032)/.035)**2)
+        ob.data.vertices.foreach_set('co',mapper(q).astype(np.float32).ravel());ob.data.update()
 

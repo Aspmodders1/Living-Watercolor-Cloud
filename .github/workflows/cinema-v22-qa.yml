@@ -1,0 +1,64 @@
+name: V22 Cinematic Performance QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['rig-v19/**', 'rig-v20-resume/cinema-plan-v22.json', '.github/workflows/cinema-v22-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cinema-v22-qa
+  cancel-in-progress: false
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - name: Detect Blender Python version
+        id: abi
+        run: |
+          blender -b --python-expr "import sys; print('V20PY='+str(sys.version_info.major)+'.'+str(sys.version_info.minor))" | tee /tmp/v20-python.txt
+          version=$(sed -n 's/^V20PY=//p' /tmp/v20-python.txt | head -1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.abi.outputs.version }}
+      - name: Install matching Python dependencies
+        run: |
+          python -m pip install --target "$RUNNER_TEMP/v22-pydeps" numpy pillow
+          echo "V19_PYDEPS=$RUNNER_TEMP/v22-pydeps" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$RUNNER_TEMP/v22-pydeps" >> "$GITHUB_ENV"
+      - name: Verify rig, art and continuous acting
+        run: |
+          mkdir -p cinema-output
+          set -o pipefail
+          python rig-v19/test_acting_v21.py 2>&1 | tee cinema-output/acting-tests.txt
+          python rig-v19/test_cinema_v22.py 2>&1 | tee cinema-output/cinema-tests.txt
+          python rig-v19/test_kinematics.py 2>&1 | tee cinema-output/rig-tests.txt
+          python rig-v20-resume/test_edit_clock.py 2>&1 | tee cinema-output/edit-tests.txt
+          blender -b -t 4 --python-exit-code 1 --python rig-v19/validate_blender.py -- cinema-output/geometry.json --cinema-v22
+      - name: Native 30 FPS Hindi dialogue art test
+        run: |
+          python rig-v20-resume/render.py --plan rig-v20-resume/cinema-plan-v22.json --out cinema-output/dialogue --fps 30 --width 270 --height 480 --samples 8 --cinema-v22
+          cp cinema-output/dialogue/frames/trace.json cinema-output/dialogue/trace.json
+          rm -rf cinema-output/dialogue/frames
+      - name: Native Full HD 60 FPS short walking test
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python rig-v19/demo.py -- --out cinema-output/fhd60 --mode motion-qa --motion-action walk --motion-seconds .4 --width 1080 --height 1920 --samples 8 --fps 60 --quality --cinema-v22
+          python rig-v20-resume/verify_motion.py --frames cinema-output/fhd60 --fps 60
+          rm cinema-output/fhd60/[0-9]*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V22-cinema-${{ github.run_number }}
+          path: cinema-output/
+          retention-days: 7

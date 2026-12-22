@@ -12,8 +12,9 @@ from face_rig import set_face
 from speech import Speech
 def main():
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-    art='--art-v21' in sys.argv
-    rig,f,objs=character('QA',art=art)
+    cinema='--cinema-v22' in sys.argv
+    art='--art-v21' in sys.argv or cinema
+    rig,f,objs=character('QA',art=art,cinema=cinema)
     skin=[o for o in objs if o.type=='MESH' and any(m.type=='ARMATURE' for m in o.modifiers)]
     checked=0
     for ob in skin:
@@ -84,7 +85,61 @@ def main():
             new=[f['keys'][x].value for x in ('jaw','round','wide','press')]
             assert np.allclose(old,new,atol=1e-7)
         art_checks={'scalp_vertices':len(first.data.vertices),'minimum_radial_scalp_margin_m':minimum,'cloth_secondary_keys':len(f['cloth_secondary']),'hair_secondary_keys':len(f['hair_secondary']),'phoneme_control_samples_unchanged':120}
-    q={'status':'PASS','art_v21':art,'art_checks':art_checks,'bones':len(rig.data.bones),'skinned_mesh_objects':len(skin),'normalized_vertices':checked,'evaluated_meshes':n,'pose_count':len(poses),'max_bone_head_error_m':max_error,'face_vertices':len(fn.data.vertices),'face_shape_keys':list(f['keys']),'verified_hindi_audio_samples':speech.samples,'limitations':['Procedural stylized prototype, not reference-equivalent professional art','No automatic retarget of all V18 painted designs','Finger cylinder constraints are analytic; full mesh collision simulation is not implemented','V21 has bounded procedural secondary motion, not physical cloth/hair simulation' if art else 'No cloth or hair dynamics yet']}
+    cinema_checks={}
+    if cinema:
+        from acting_v22 import performance
+        from profile_v22 import profile_points,eye_patch_points,unprofile_points
+        # All rigid head anatomy and every keyed rest shape share the profile.
+        parts=f['mapped_head_parts'];assert len(parts)>35
+        assert {'inner_brow','brow_asym'}<=set(f['keys'])
+        head=f['ob'];base=head.data.shape_keys.key_blocks['Basis']
+        bz=[p.co.z for p in base.data]
+        neck=bpy.data.objects['QA neck']
+        overlap=max(p.co.z for p in neck.data.vertices)-min(bz)
+        assert overlap>.025,(overlap,min(bz))
+        assert .34<max(bz)-min(bz)<.39
+        # Evaluate eyelid vertices in rest coordinates (not a texture or a
+        # shape-key scalar alone). The aperture should close for both eyes.
+        lid_spans=[]
+        delta=head.data.shape_keys.key_blocks['blink']
+        for side in (-1,1):
+            indices=[i for i,s in f['lid_indices'] if s==side]
+            neutral=np.ptp([base.data[i].co.z for i in indices])
+            closed=np.ptp([delta.data[i].co.z for i in indices])
+            assert neutral>.015 and closed<neutral*.04,(side,neutral,closed)
+            lid_spans.append({'side':side,'neutral_m':float(neutral),'closed_m':float(closed)})
+        # Neutral and all performance gaze/brow channels preserve speech.
+        max_gaze_error=0.
+        from acting_v21 import speech_act
+        for t in np.linspace(0.,speech.seconds,120):
+            shape,seal,teeth,tongue,phone,viseme=speech.frame(float(t))
+            emo,_=speech_act(float(t),speech.seconds)
+            set_face(f,shape,emo,t,closure=seal,teeth=teeth,tongue=tongue)
+            old=[f['keys'][x].value for x in ('jaw','round','wide','press')]
+            gaze,nuance,blink=performance('speech',float(t),speech.seconds,speech.blink_centers())
+            set_face(f,shape,emo,t,gaze,blink=blink,closure=seal,teeth=teeth,tongue=tongue,nuance=nuance)
+            assert np.allclose(old,[f['keys'][x].value for x in ('jaw','round','wide','press')],atol=1e-7)
+            gx,gz=gaze;yoff=.024*((gx/.041)**2+(gz/.027)**2)
+            for ec,iris,pupil,iv,pv in f['eyes']:
+                actual=np.array([v.co[:] for v in iris.data.vertices])
+                expected=profile_points(eye_patch_points(iv,ec,(gx,gz),.00055))
+                max_gaze_error=max(max_gaze_error,float(np.max(np.abs(actual-expected))))
+        assert max_gaze_error<1e-6
+        # Measure actual closed keyed skin in original eye space, not just
+        # aperture width or a hardcoded comparison. Every ring vertex inside
+        # the globe projection must remain in front of the sclera.
+        clearances=[]
+        for i,ec in f['eye_ring_indices']:
+            x,y,z=unprofile_points(delta.data[i].co[:])
+            inside=1-((x-ec[0])/.036)**2-((z-ec[2])/.024)**2
+            if inside>0:clearances.append(float(ec[1]-.031*math.sqrt(inside)-y))
+        min_clearance=min(clearances)
+        assert min_clearance>.0053,(min_clearance,len(clearances))
+        blink_centers=speech.blink_centers()
+        for center in blink_centers:
+            assert any(a+.06<=center-.055 and center+.09<=b+.06 for a,b in speech.blink_windows)
+        cinema_checks={'mapped_head_parts':len(parts),'head_height_m':max(bz)-min(bz),'neck_head_overlap_m':overlap,'lid_apertures':lid_spans,'gaze_mesh_max_error_m':max_gaze_error,'closed_lid_min_sclera_clearance_m':min_clearance,'tested_lid_contact_vertices':len(clearances),'aligned_silent_blink_centers_seconds':blink_centers,'phoneme_control_samples_unchanged':120}
+    q={'status':'PASS','art_v21':art,'cinema_v22':cinema,'cinema_checks':cinema_checks,'art_checks':art_checks,'bones':len(rig.data.bones),'skinned_mesh_objects':len(skin),'normalized_vertices':checked,'evaluated_meshes':n,'pose_count':len(poses),'max_bone_head_error_m':max_error,'face_vertices':len(fn.data.vertices),'face_shape_keys':list(f['keys']),'verified_hindi_audio_samples':speech.samples,'limitations':['Procedural stylized prototype, not reference-equivalent professional art','No automatic retarget of all V18 painted designs','Finger cylinder constraints are analytic; full mesh collision simulation is not implemented','V21 has bounded procedural secondary motion, not physical cloth/hair simulation' if art else 'No cloth or hair dynamics yet']}
     print(json.dumps(q,indent=2))
     if '--' in sys.argv:Path(sys.argv[sys.argv.index('--')+1]).write_text(json.dumps(q,indent=2))
 main()

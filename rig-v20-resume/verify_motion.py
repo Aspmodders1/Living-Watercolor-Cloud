@@ -53,7 +53,7 @@ def main():
     report={"native_fps":args.fps,"width":width,"height":height,"frame_count":len(files),
             "unique_rendered_frames":len(hashes),"duration_seconds":float(stream["duration"]),
             "cycles_samples":meta["samples"],"denoising_method":method,"decode_ok":True,
-            "silent_motion_only":True,"art_v21":meta.get("art_v21",False),"action":trace[0]["action"]}
+            "silent_motion_only":True,"art_v21":meta.get("art_v21",False),"cinema_v22":meta.get("cinema_v22",False),"action":trace[0]["action"]}
     (directory/"motion-qa.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))
 

@@ -14,6 +14,8 @@ from face_rig import make_face,make_hair,set_face
 from speech import Speech
 from art_v21 import make_hair_v21,textile,apply_secondary
 from acting_v21 import reaction,speech_act
+from art_v22 import sculpt_character,material_refinement,set_refinement
+from acting_v22 import performance
 
 def cube(name,loc,scale,mat,bevel=.02):
     bpy.ops.mesh.primitive_cube_add(size=1,location=loc);o=bpy.context.object;o.name=name;o.dimensions=scale;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.data.materials.append(mat)
@@ -94,27 +96,33 @@ def scene_setup(width=480,height=720,samples=16,quality=False,art=False):
     light('rear rim',(.2,2.0,4.0),((1,.74,.44) if art else (1,.54,.25)),(300 if art else 410),(3. if art else 2.3),(0,0,1.45))
     camd=bpy.data.cameras.new('Cinema');cam=bpy.data.objects.new('Cinema',camd);bpy.context.collection.objects.link(cam);scene.camera=cam
     return scene,cam,furniture,chair,cup
-def character(name,variant=0,art=False):
-    before=set(bpy.data.objects);rig=armature(name+' skeleton');m=material_set(name,variant);clothes(name,rig,m)
-    face=make_face(name,rig,m,art=art)
+def character(name,variant=0,art=False,cinema=False):
+    art=art or cinema
+    before=set(bpy.data.objects);rig=armature(name+' skeleton');m=material_set(name,variant)
+    if cinema:material_refinement(m)
+    clothes(name,rig,m)
+    face=make_face(name,rig,m,art=art,cinema=cinema)
     if art:
         cap,face['hair_secondary']=make_hair_v21(name,rig,m,variant)
         face['hair_cap']=cap
         face['cloth_secondary']=textile(name,rig,m)
     else:make_hair(name,rig,m,variant)
     objs=[o for o in bpy.data.objects if o not in before]
+    if cinema:sculpt_character(name,face,objs)
     return rig,face,objs
 def hide(items,flag):
     for ob in items:ob.hide_render=bool(flag)
 def camera(cam,loc,target,lens=45):
     cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens
 def run():
-    p=argparse.ArgumentParser();p.add_argument('--out',default='/tmp/v19');p.add_argument('--mode',choices=['still','sample','full','audition','cloud','motion-qa'],default='sample');p.add_argument('--width',type=int,default=360);p.add_argument('--height',type=int,default=640);p.add_argument('--fps',type=int,default=30);p.add_argument('--samples',type=int,default=12);p.add_argument('--wav');p.add_argument('--alignment');p.add_argument('--plan',type=Path);p.add_argument('--quality',action='store_true');p.add_argument('--quality-seed',type=int,default=31);p.add_argument('--motion-action',choices=['walk','run','turn','sit','stand','cup','handshake','hug','face'],default='walk');p.add_argument('--motion-seconds',type=float,default=.4);p.add_argument('--art-v21',action='store_true');p.add_argument('--still-action',choices=['face','walk','turn','cup','speech','hug'],default='face');p.add_argument('--still-time',type=float,default=.18)
+    p=argparse.ArgumentParser();p.add_argument('--out',default='/tmp/v19');p.add_argument('--mode',choices=['still','sample','full','audition','cloud','motion-qa'],default='sample');p.add_argument('--width',type=int,default=360);p.add_argument('--height',type=int,default=640);p.add_argument('--fps',type=int,default=30);p.add_argument('--samples',type=int,default=12);p.add_argument('--wav');p.add_argument('--alignment');p.add_argument('--plan',type=Path);p.add_argument('--quality',action='store_true');p.add_argument('--quality-seed',type=int,default=31);p.add_argument('--motion-action',choices=['walk','run','turn','sit','stand','cup','handshake','hug','face'],default='walk');p.add_argument('--motion-seconds',type=float,default=.4);p.add_argument('--art-v21',action='store_true');p.add_argument('--cinema-v22',action='store_true');p.add_argument('--still-action',choices=['face','walk','turn','cup','speech','hug'],default='face');p.add_argument('--still-time',type=float,default=.18)
     args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
-    scene,cam,table,chair,cup=scene_setup(args.width,args.height,args.samples,args.quality,args.art_v21);a,fa,aa=character('Anaya',0,args.art_v21);b,fb,bb=character('Isha',1,args.art_v21)
+    args.art_v21=args.art_v21 or args.cinema_v22
+    scene,cam,table,chair,cup=scene_setup(args.width,args.height,args.samples,args.quality,args.art_v21);a,fa,aa=character('Anaya',0,args.art_v21,args.cinema_v22);b,fb,bb=character('Isha',1,args.art_v21,args.cinema_v22)
+    if args.cinema_v22:set_refinement(scene)
     scene.cycles.seed=args.quality_seed
     scene.render.fps=args.fps
-    (out/'quality-render.json').write_text(json.dumps({'method':str(scene['quality_method']),'samples':args.samples,'seed':scene.cycles.seed,'fps':args.fps,'art_v21':args.art_v21},indent=2))
+    (out/'quality-render.json').write_text(json.dumps({'method':str(scene['quality_method']),'samples':args.samples,'seed':scene.cycles.seed,'fps':args.fps,'art_v21':args.art_v21,'cinema_v22':args.cinema_v22},indent=2))
     extra=[]
     # Motion and reaction shot sequence. Character's identity and geometry
     # stay constant through every cut; no separate sticker faces.
@@ -145,7 +153,7 @@ def run():
     sampletimes={'walk':[0,.33,.7,1.15,1.8],'run':[.2,.5,1.0],'turn':[.0,.66,1.33,2.0],'sit':[0,1,2],'stand':[0,1,2],'cup':[0,.7,1.07,1.5,2.05,2.7,3.1,3.8],'handshake':[.2,1.0,1.5,2.5],'face':[0,.6,1.2,1.8,2.45],'hug':[0,.8,1.5,2.9],'speech':[.1,.45,.9,1.4,1.9]}
     def state(action,t,d):
         hide(aa,False);hide(bb,action not in ('handshake','hug'));hide(table,action!='cup');hide(chair,action not in ('sit','stand'));hide([cup],action!='cup')
-        emotion='calm';shape=(0,0,0);gaze=(0,0);closure=None;teeth=0.;tongue=0.
+        emotion='calm';shape=(0,0,0);gaze=(0,0);closure=None;teeth=0.;tongue=0.;blink=None;nuance=(0.,0.)
         if action in ('walk','run'):
             q=K.locomotion(t,action=='run');root=q[0]['pelvis'][0];campos=root+np.array([2.55,-3.6,1.5]);campos[2]=1.47;camera(cam,campos,root+np.array([0,-.11,.04]),47)
         elif action=='turn':
@@ -181,7 +189,14 @@ def run():
             if cam.data.dof.use_dof:
                 cam.data.dof.focus_distance=(cam.location-Vector((0,-.075,1.74))).length
                 cam.data.dof.aperture_fstop=9.
-        pose_rig(a,*q[:2]);set_face(fa,shape,emotion,t,gaze,closure=closure,teeth=teeth,tongue=tongue)
+        if args.cinema_v22 and action in ('face','speech'):
+            gaze,nuance,blink=performance(action,t,d,speech.blink_centers() if action=='speech' else None)
+            u=max(0.,min(1.,t/d));smooth=u*u*(3-2*u)
+            if action=='face':camera(cam,(.27,-1.97+.055*smooth,1.70),(0,-.035,1.67),86)
+            else:camera(cam,(.32-.09*smooth,-2.56+.08*smooth,1.73),(0,-.035,1.60),88)
+            cam.data.dof.focus_distance=(cam.location-Vector((0,-.095,1.71))).length
+            cam.data.dof.aperture_fstop=7.5
+        pose_rig(a,*q[:2]);set_face(fa,shape,emotion,t,gaze,blink=blink,closure=closure,teeth=teeth,tongue=tongue,nuance=nuance)
         bpy.context.view_layer.update()
     if args.mode=='still':
         state(args.still_action,args.still_time,3.);scene.render.filepath=str(out/'face.png');bpy.ops.render.render(write_still=True);return
