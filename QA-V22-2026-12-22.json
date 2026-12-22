@@ -1,0 +1,255 @@
+{
+  "date": "2026-12-22",
+  "version": "V22 opt-in cinema",
+  "tested_code_commit": "02117640bada86fdfbeb15dee55454d5d8f1852c",
+  "automated_tests": {
+    "cinema": 6,
+    "acting": 4,
+    "rig": 8,
+    "edit_clock": 9,
+    "total": 27,
+    "status": "PASS"
+  },
+  "previous_V21_cloud_runs": {
+    "status": "success",
+    "run_ids": [
+      51020654474,
+      51020654438,
+      51020654092
+    ]
+  },
+  "geometry_v21_regression": {
+    "status": "PASS",
+    "art_v21": true,
+    "cinema_v22": false,
+    "cinema_checks": {},
+    "art_checks": {
+      "scalp_vertices": 2976,
+      "minimum_radial_scalp_margin_m": 0.007826237921249264,
+      "cloth_secondary_keys": 3,
+      "hair_secondary_keys": 2,
+      "phoneme_control_samples_unchanged": 120
+    },
+    "bones": 47,
+    "skinned_mesh_objects": 108,
+    "normalized_vertices": 28475,
+    "evaluated_meshes": 756,
+    "pose_count": 7,
+    "max_bone_head_error_m": 1.2076858982923972e-06,
+    "face_vertices": 2907,
+    "face_shape_keys": [
+      "jaw",
+      "smile",
+      "sad",
+      "round",
+      "wide",
+      "press",
+      "brow",
+      "cheek",
+      "fear",
+      "blink",
+      "eye_wide",
+      "squint"
+    ],
+    "verified_hindi_audio_samples": 46560,
+    "limitations": [
+      "Procedural stylized prototype, not reference-equivalent professional art",
+      "No automatic retarget of all V18 painted designs",
+      "Finger cylinder constraints are analytic; full mesh collision simulation is not implemented",
+      "V21 has bounded procedural secondary motion, not physical cloth/hair simulation"
+    ]
+  },
+  "geometry_final_v22": {
+    "status": "PASS",
+    "art_v21": true,
+    "cinema_v22": true,
+    "cinema_checks": {
+      "mapped_head_parts": 77,
+      "head_height_m": 0.3625600337982178,
+      "neck_head_overlap_m": 0.038720011711120605,
+      "lid_apertures": [
+        {
+          "side": -1,
+          "neutral_m": 0.020201683044433594,
+          "closed_m": 0.0001010894775390625
+        },
+        {
+          "side": 1,
+          "neutral_m": 0.020201683044433594,
+          "closed_m": 0.0001010894775390625
+        }
+      ],
+      "gaze_mesh_max_error_m": 5.9561767740134997e-08,
+      "closed_lid_min_sclera_clearance_m": 0.005499922718148725,
+      "tested_lid_contact_vertices": 124,
+      "aligned_silent_blink_centers_seconds": [
+        0.1925,
+        1.0350000000000001
+      ],
+      "phoneme_control_samples_unchanged": 120
+    },
+    "art_checks": {
+      "scalp_vertices": 2976,
+      "minimum_radial_scalp_margin_m": 0.007826237921249264,
+      "cloth_secondary_keys": 3,
+      "hair_secondary_keys": 2,
+      "phoneme_control_samples_unchanged": 120
+    },
+    "bones": 47,
+    "skinned_mesh_objects": 108,
+    "normalized_vertices": 27991,
+    "evaluated_meshes": 756,
+    "pose_count": 7,
+    "max_bone_head_error_m": 1.2076858982923972e-06,
+    "face_vertices": 2907,
+    "face_shape_keys": [
+      "jaw",
+      "smile",
+      "sad",
+      "round",
+      "wide",
+      "press",
+      "brow",
+      "cheek",
+      "fear",
+      "blink",
+      "eye_wide",
+      "squint",
+      "inner_brow",
+      "brow_asym"
+    ],
+    "verified_hindi_audio_samples": 46560,
+    "limitations": [
+      "Procedural stylized prototype, not reference-equivalent professional art",
+      "No automatic retarget of all V18 painted designs",
+      "Finger cylinder constraints are analytic; full mesh collision simulation is not implemented",
+      "V21 has bounded procedural secondary motion, not physical cloth/hair simulation"
+    ]
+  },
+  "initial_candidate_multishot": {
+    "qa": {
+      "fps": 30,
+      "sample_rate": 24000,
+      "frames": 98,
+      "audio_samples": 78400,
+      "cue_start_sample": 11040,
+      "cue_end_sample": 57600,
+      "checks": {
+        "length_exact": true,
+        "source_bit_exact": true,
+        "start_edge_continuous": true,
+        "end_edge_continuous": true,
+        "silence_outside_cue_guards": true,
+        "cue_within_shot": true,
+        "no_dissolve_across_speech": true
+      },
+      "shots": [
+        {
+          "action": "walk",
+          "first_frame": 0,
+          "frames": 12,
+          "transition": "cut",
+          "transition_frames": 0,
+          "cue_start": null,
+          "cue_end": null
+        },
+        {
+          "action": "speech",
+          "first_frame": 12,
+          "frames": 62,
+          "transition": "cut",
+          "transition_frames": 0,
+          "cue_start": 11040,
+          "cue_end": 57600
+        },
+        {
+          "action": "face",
+          "first_frame": 74,
+          "frames": 24,
+          "transition": "cut",
+          "transition_frames": 0,
+          "cue_start": null,
+          "cue_end": null
+        }
+      ],
+      "video_rendered": true,
+      "render_clock_matches_audio": true,
+      "native_frame_times_verified": true,
+      "auxiliary_outgoing_frames": 0,
+      "unique_rendered_pngs": 98,
+      "art_v21": true,
+      "cinema_v22": true,
+      "denoising": true,
+      "denoising_method": "ffmpeg-spatial-nlmeans",
+      "cycles_samples": 8,
+      "width": 270,
+      "height": 480,
+      "encoded_fps": "30/1",
+      "encoded_video_frames": 98,
+      "encoded_duration_seconds": 3.266667,
+      "encoded_audio_duration_seconds": 3.267,
+      "decode_ok": true
+    },
+    "visual_issue": "iris/sclera visible through nearly closed eyelid; candidate not final"
+  },
+  "final_corrected_dialogue": {
+    "fps": 30,
+    "sample_rate": 24000,
+    "frames": 62,
+    "audio_samples": 49600,
+    "cue_start_sample": 1440,
+    "cue_end_sample": 48000,
+    "checks": {
+      "length_exact": true,
+      "source_bit_exact": true,
+      "start_edge_continuous": true,
+      "end_edge_continuous": true,
+      "silence_outside_cue_guards": true,
+      "cue_within_shot": true,
+      "no_dissolve_across_speech": true
+    },
+    "shots": [
+      {
+        "action": "speech",
+        "first_frame": 0,
+        "frames": 62,
+        "transition": "cut",
+        "transition_frames": 0,
+        "cue_start": 1440,
+        "cue_end": 48000
+      }
+    ],
+    "video_rendered": true,
+    "render_clock_matches_audio": true,
+    "native_frame_times_verified": true,
+    "auxiliary_outgoing_frames": 0,
+    "unique_rendered_pngs": 62,
+    "art_v21": true,
+    "cinema_v22": true,
+    "denoising": true,
+    "denoising_method": "ffmpeg-spatial-nlmeans",
+    "cycles_samples": 6,
+    "width": 270,
+    "height": 480,
+    "encoded_fps": "30/1",
+    "encoded_video_frames": 62,
+    "encoded_duration_seconds": 2.066667,
+    "encoded_audio_duration_seconds": 2.067,
+    "decode_ok": true
+  },
+  "visual_checks": [
+    "540x960 face, speech and walk stills inspected",
+    "projected iris/pupil and eyelid contact correction verified by full-blink still; pupil and white no longer visible at full closure",
+    "corrected dialogue sampled at both blink points and mouth states",
+    "stylized proportions and simple facial shading remain; final professional hand-painted look not achieved"
+  ],
+  "cloud_at_checkpoint": {
+    "status": "in_progress",
+    "run_ids": [
+      51023930292,
+      51023930143,
+      51023930207,
+      51023930119
+    ]
+  }
+}
