@@ -1,0 +1,24 @@
+# Living Watercolor Cinema — continuation checkpoint
+
+User requested autonomous continuation after the latest V23 realistic portrait approval ("Best h"), and a completion report only after at least 90% of the defined project acceptance scope has been verified. The reference was a realistic 3D animation; use only its general quality cues, not its characters, artwork, backgrounds, story, or copied assets. Use a distinct original character/world. No paid APIs, no charges, no secrets, runnable in cloud/GitHub or phone-friendly control. Do not publish videos or modify YouTube settings unless separately requested.
+
+Repository: Aspmodders1/Living-Watercolor-Cloud, branch hybrid-v10-development. V23 approved code commit 5f16a8a92dede9b08baf916c78a2679c4b65ec25, measured QA checkpoint ec103c7d6287eadde77241cba8bc855f989a5d41. Approved portrait preserves the original Anaya identity with CC0 MakeHuman-derived head and expression units, original hair/materials/scene, 62 real frames at 30 FPS, 360x640, exact cached Hindi PCM. No claim of final realism. Keep V23 as fallback. GitHub Actions V23 run 51032039981 is the cloud QA for that commit.
+
+## Acceptance rubric (100 points; milestone completion, not subjective quality score)
+
+Each category only earns points when supported by a recorded actual render or independent test and visual review of sampled frames. No category is certified merely by a plan or code existence. Never fabricate 90% visual quality; meaningful quality judgement needs human visual/listening review, and user approval is separate from engineering points.
+
+1. 15 — realistic original body + hands retargeted, skin/cloth seamless, physically plausible anatomy, 10 distinct reusable characters with original identity, documented license.
+2. 12 — front/back/side walk, run, turn, sit/stand naturally, planted feet, no stretching or jitter, actual short clips.
+3. 12 — grip fingers and pick/use/place props, hug and handhold between characters, contacts and collision checked in measured/visual clips.
+4. 10 — actual expressive Hindi voice and per-character voice/narrator roles, exact timing, audio mix no clicks; quality assessed through listening, not only metrics.
+5. 10 — Hindi phoneme-level lip-sync, expression/eye/gaze and closure verified on multiple speech cues and characters; no pasted photos or mouth overlays.
+6. 10 — natural clothing/hair follow-through, no white backgrounds/collision, stable appearance throughout scenes.
+7. 10 — original cinematic world with lighting, shadows, color, camera tracking and smooth transitions; no reference-copy assets.
+8. 8 — native 30 and 60 FPS rendering, 9:16 and 16:9, verified 1080 resolution/MP4 decoding, preserved audio timing.
+9. 8 — complete automated prompt/story -> scenes, narration/dialogue, 3-second hook, suspense, music/SFX and validated export; one original ~60s all-ages story with no missing frames.
+10. 5 — all verified assets/versioned source and reproducible cloud job; checkpoint and recovery testing; no hidden paid dependency.
+
+## Current focus
+
+V24: preserve approved V23 portrait; adapt CC0 body/skin weights from MakeHuman at pinned commit a8bc2d54ff0ac92e78ff71431b1023eda42bf482 to existing 47-bone procedural rig. Build realistic dressed body and hands, bind & visually test, retarget gait/gestures; do not render unclothed source. Then interaction/contact and clothing/hair motion, character variants and end-to-end. Keep code and evidence in development branch. Before each new session, read latest branch/checkpoint/QA, inspect outstanding cloud runs, recover repo files with approved connector if needed; no force push, no overwrite of newer work. If a stage is partly done, implement the next smallest verifiable task, test, commit result with explicit remaining issues and update this checkpoint. GitHub Actions continue individual render/test jobs independently; assistant availability is not guaranteed during usage limits. Rebuild from GitHub state when the executor restarts. No claim of continuous background development or automatic quota detection.
