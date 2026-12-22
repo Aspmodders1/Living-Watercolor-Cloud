@@ -21,9 +21,28 @@ def cube(name,loc,scale,mat,bevel=.02):
     return o
 def plain_sphere(name,loc,scale,mat):
     return sphere(name,loc,scale,mat)
-def scene_setup(width=480,height=720,samples=16):
+def scene_setup(width=480,height=720,samples=16,quality=False):
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
     scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=samples;scene.cycles.use_denoising=False;scene.cycles.max_bounces=4;scene.cycles.diffuse_bounces=2;scene.cycles.glossy_bounces=2
+    scene['quality_method']='raw'
+    if quality:
+        # Prefer a geometry-aware denoiser when the Blender build provides it.
+        # Debian CPU builds may omit OIDN; the outer editor then applies
+        # spatial-only NLMeans, never temporal averaging over movement.
+        try:
+            scene.cycles.denoiser='OPENIMAGEDENOISE'
+            scene.cycles.use_denoising=True
+            scene.cycles.denoising_input_passes='RGB_ALBEDO_NORMAL'
+            scene.cycles.denoising_prefilter='ACCURATE'
+            scene['quality_method']='cycles-oidn'
+        except (TypeError,ValueError,AttributeError):
+            scene.cycles.use_denoising=False
+            scene['quality_method']='ffmpeg-nlmeans-required'
+        scene.cycles.seed=31
+        scene.cycles.use_animated_seed=False
+        scene.cycles.use_adaptive_sampling=True
+        scene.cycles.adaptive_threshold=.035
+        scene.cycles.adaptive_min_samples=min(8,samples)
     scene.render.resolution_x=width;scene.render.resolution_y=height;scene.render.resolution_percentage=100
     scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB'
     scene.render.fps=30;scene.render.film_transparent=False
@@ -83,15 +102,22 @@ def hide(items,flag):
 def camera(cam,loc,target,lens=45):
     cam.location=loc;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=lens
 def run():
-    p=argparse.ArgumentParser();p.add_argument('--out',default='/tmp/v19');p.add_argument('--mode',choices=['still','sample','full','audition','cloud'],default='sample');p.add_argument('--width',type=int,default=360);p.add_argument('--height',type=int,default=640);p.add_argument('--fps',type=int,default=30);p.add_argument('--samples',type=int,default=12);p.add_argument('--wav');p.add_argument('--alignment');p.add_argument('--plan',type=Path)
+    p=argparse.ArgumentParser();p.add_argument('--out',default='/tmp/v19');p.add_argument('--mode',choices=['still','sample','full','audition','cloud','motion-qa'],default='sample');p.add_argument('--width',type=int,default=360);p.add_argument('--height',type=int,default=640);p.add_argument('--fps',type=int,default=30);p.add_argument('--samples',type=int,default=12);p.add_argument('--wav');p.add_argument('--alignment');p.add_argument('--plan',type=Path);p.add_argument('--quality',action='store_true');p.add_argument('--quality-seed',type=int,default=31);p.add_argument('--motion-action',choices=['walk','run','turn','sit','stand','cup','handshake','hug','face'],default='walk');p.add_argument('--motion-seconds',type=float,default=.4)
     args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
-    scene,cam,table,chair,cup=scene_setup(args.width,args.height,args.samples);a,fa,aa=character('Anaya',0);b,fb,bb=character('Isha',1)
+    scene,cam,table,chair,cup=scene_setup(args.width,args.height,args.samples,args.quality);a,fa,aa=character('Anaya',0);b,fb,bb=character('Isha',1)
+    scene.cycles.seed=args.quality_seed
+    scene.render.fps=args.fps
+    (out/'quality-render.json').write_text(json.dumps({'method':str(scene['quality_method']),'samples':args.samples,'seed':scene.cycles.seed,'fps':args.fps},indent=2))
+    extra=[]
     # Motion and reaction shot sequence. Character's identity and geometry
     # stay constant through every cut; no separate sticker faces.
     speech=Speech(args.wav,args.alignment)
     seq=[('walk',2.36),('run',1.54),('turn',2.),('sit',2.),('stand',2.),('cup',4.),('handshake',2.6),('hug',3.),('face',3.),('speech',speech.seconds+.20)]
     if args.mode=='audition':seq=[('walk',1.18),('run',.77),('turn',1.6),('sit',1.5),('cup',3.5),('handshake',1.6),('hug',1.8),('speech',speech.seconds+.15)]
     if args.mode=='cloud':seq=[('walk',.4),('cup',.7),('speech',speech.seconds+.10)]
+    if args.mode=='motion-qa':
+        if args.plan or not .25<=args.motion_seconds<=2:raise ValueError('Motion QA is a silent .25–2 s single-shot test')
+        seq=[(args.motion_action,args.motion_seconds)]
     if args.plan:
         plan=json.loads(args.plan.read_text())
         allowed={'walk','run','turn','sit','stand','cup','handshake','hug','face','speech'}
@@ -101,6 +127,12 @@ def run():
             action=shot['action'];d=float(shot['seconds'])
             if action not in allowed or not math.isfinite(d) or not .25<=d<=8:raise ValueError('Unsupported V19 shot/duration')
             if action=='speech' and d<speech.seconds+.08:raise ValueError('Speech shot must contain actual audio')
+            transition_frames=shot.get('outgoing_transition_frames',0)
+            if type(transition_frames) is not int or not 0<=transition_frames<=args.fps//2:
+                raise ValueError('Invalid outgoing transition frame count')
+            if transition_frames and (not seq or action=='speech' or seq[-1][0]=='speech' or transition_frames>=round(d*args.fps)):
+                raise ValueError('Outgoing transition forbidden across speech or outside shot')
+            extra.append(transition_frames)
             seq.append((action,d))
         if not seq or len(seq)>16 or sum(d for a,d in seq)>60 or sum(a=='speech' for a,d in seq)!=1:raise ValueError('One verified speech shot, maximum 60 seconds/16 shots')
     sampletimes={'walk':[0,.33,.7,1.15,1.8],'run':[.2,.5,1.0],'turn':[.0,.66,1.33,2.0],'sit':[0,1,2],'stand':[0,1,2],'cup':[0,.7,1.07,1.5,2.05,2.7,3.1,3.8],'handshake':[.2,1.0,1.5,2.5],'face':[0,.6,1.2,1.8,2.45],'hug':[0,.8,1.5,2.9],'speech':[.1,.45,.9,1.4,1.9]}
@@ -136,14 +168,25 @@ def run():
     if args.mode=='still':
         state('face',.18,3.);scene.render.filepath=str(out/'face.png');bpy.ops.render.render(write_still=True);return
     frame=0;trace=[];audio_start=None
-    for action,d in seq:
+    for shot_index,(action,d) in enumerate(seq):
+        count=extra[shot_index] if extra else 0
+        if count:
+            # Render the outgoing pose at the next real time sample, instead
+            # of repeating the last frame or inventing optical-flow frames.
+            aux=out/'transition-out';aux.mkdir(exist_ok=True)
+            old_action,old_d=seq[shot_index-1]
+            for j in range(count-1):
+                old_t=old_d+j/args.fps
+                state(old_action,old_t,old_d)
+                scene.render.filepath=str(aux/f'{frame+j:05d}.png')
+                bpy.ops.render.render(write_still=True)
         if action=='speech':audio_start=frame/args.fps+.06
         times=sampletimes[action] if args.mode=='sample' else [j/args.fps for j in range(round(d*args.fps))]
         for i,t in enumerate(times):
             state(action,t,d);scene.render.filepath=str(out/f'{frame:05d}.png');bpy.ops.render.render(write_still=True)
             trace.append({'frame':frame,'action':action,'t':round(t,5),'fps':args.fps if args.mode=='full' else None});frame+=1
     (out/'trace.json').write_text(json.dumps(trace,indent=2))
-    if args.mode!='sample':
+    if args.mode not in ('sample','motion-qa'):
         import wave
         length=round(frame/args.fps*speech.rate);pcm=np.zeros(length,dtype=np.int16)
         start=round(audio_start*speech.rate);n=min(speech.samples,length-start);pcm[start:start+n]=speech.pcm[:n]

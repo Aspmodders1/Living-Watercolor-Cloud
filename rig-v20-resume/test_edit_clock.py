@@ -53,6 +53,35 @@ class EditClockQA(unittest.TestCase):
             self.assertTrue(np.array_equal(b,seq[-1]))
             self.assertTrue(np.all(seq[frames//2]>=a))
             self.assertTrue(all(x.shape==a.shape and x.dtype==a.dtype for x in seq))
+    def test_pigment_quiet_only_and_outgoing_motion_count(self):
+        for fps in (24,30,60):
+            plan=self.plan(self.cue.seconds+.10)
+            for row in plan["shots"][1:]:row["transition"]="pigment-dissolve"
+            shots=compile_plan(plan,fps,self.cue.samples)
+            self.assertGreaterEqual(shots[1].transition_frames,3)
+            self.assertEqual(shots[1].transition,"pigment-dissolve")
+            self.assertEqual(shots[2].transition,"cut")
+            self.assertEqual(shots[3].transition,"cut")
+            rows=normalized_plan(plan,shots,fps)["shots"]
+            self.assertEqual(rows[1]["outgoing_transition_frames"],shots[1].transition_frames)
+            self.assertNotIn("outgoing_transition_frames",rows[2])
+    def test_pigment_monotonic_exact_and_no_flash(self):
+        old=np.broadcast_to(np.array([30,60,90],np.uint8),(21,37,3)).copy()
+        new=np.broadcast_to(np.array([100,140,170],np.uint8),(21,37,3)).copy()
+        for count in (7,15,21):
+            result=np.stack([pigment_transition(old,new,i,count) for i in range(count)])
+            np.testing.assert_array_equal(result[0],old)
+            np.testing.assert_array_equal(result[-1],new)
+            self.assertTrue(np.all(np.diff(result.astype(np.int16),axis=0)>=0))
+            self.assertTrue(np.all(result>=old) and np.all(result<=new))
+            for i in (0,count//2,count-1):np.testing.assert_array_equal(pigment_transition(old,old,i,count),old)
+    def test_pigment_localizes_overlap(self):
+        old=np.zeros((240,135,3),np.uint8);new=np.full_like(old,255)
+        midpoint=pigment_transition(old,new,10,21)[:,:,0]
+        overlap=np.mean((midpoint>0)&(midpoint<255))
+        self.assertLess(overlap,1/3)
+        self.assertGreater(np.mean(midpoint==0),.25)
+        self.assertGreater(np.mean(midpoint==255),.25)
     def test_invalid_plan(self):
         with self.assertRaises(ValueError):compile_plan(self.plan(2.1),25,self.cue.samples)
         p=self.plan(2.1);p["shots"][1]["transition"]="bogus"

@@ -1,0 +1,61 @@
+name: V20 Cinematic Continuity QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['rig-v20-resume/**', 'rig-v19/demo.py', '.github/workflows/quality-v20-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-v20-qa
+  cancel-in-progress: false
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - name: Detect Blender Python version
+        id: abi
+        run: |
+          blender -b --python-expr "import sys; print('V20PY='+str(sys.version_info.major)+'.'+str(sys.version_info.minor))" | tee /tmp/v20-python.txt
+          version=$(sed -n 's/^V20PY=//p' /tmp/v20-python.txt | head -1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.abi.outputs.version }}
+      - name: Install matching Python dependencies
+        run: |
+          python -m pip install --target "$RUNNER_TEMP/v20-pydeps" numpy pillow
+          echo "V19_PYDEPS=$RUNNER_TEMP/v20-pydeps" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$RUNNER_TEMP/v20-pydeps" >> "$GITHUB_ENV"
+      - name: Verify clock, motion and transition maths
+        run: |
+          mkdir -p quality-output
+          set -o pipefail
+          python rig-v19/test_kinematics.py 2>&1 | tee quality-output/rig-tests.txt
+          python rig-v20-resume/test_edit_clock.py 2>&1 | tee quality-output/edit-tests.txt
+      - name: Real native 60 FPS render with cached Hindi cue
+        run: |
+          python rig-v20-resume/render.py --plan rig-v20-resume/quality-plan.json --out quality-output/native60 --fps 60 --width 270 --height 480 --samples 8
+          cp quality-output/native60/frames/trace.json quality-output/native60/trace.json
+          rm -rf quality-output/native60/frames
+      - name: HD native 30 FPS motion QA
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python rig-v19/demo.py -- --out quality-output/hd --mode motion-qa --motion-action walk --motion-seconds .4 --width 720 --height 1280 --samples 8 --fps 30 --quality
+          python rig-v20-resume/verify_motion.py --frames quality-output/hd --fps 30
+          rm quality-output/hd/[0-9]*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V20-quality-${{ github.run_number }}
+          path: quality-output/
+          retention-days: 7

@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-22",
+  "previous_cloud_qa": {
+    "run_id": "51006731843",
+    "conclusion": "success"
+  },
+  "rig_tests_passed": 8,
+  "edit_clock_tests_passed": 9,
+  "native60": {
+    "fps": 60,
+    "sample_rate": 24000,
+    "frames": 270,
+    "audio_samples": 108000,
+    "cue_start_sample": 54240,
+    "cue_end_sample": 100800,
+    "checks": {
+      "length_exact": true,
+      "source_bit_exact": true,
+      "start_edge_continuous": true,
+      "end_edge_continuous": true,
+      "silence_outside_cue_guards": true,
+      "cue_within_shot": true,
+      "no_dissolve_across_speech": true
+    },
+    "shots": [
+      {
+        "action": "walk",
+        "first_frame": 0,
+        "frames": 36,
+        "transition": "cut",
+        "transition_frames": 0,
+        "cue_start": null,
+        "cue_end": null
+      },
+      {
+        "action": "turn",
+        "first_frame": 36,
+        "frames": 96,
+        "transition": "pigment-dissolve",
+        "transition_frames": 21,
+        "cue_start": null,
+        "cue_end": null
+      },
+      {
+        "action": "speech",
+        "first_frame": 132,
+        "frames": 123,
+        "transition": "cut",
+        "transition_frames": 0,
+        "cue_start": 54240,
+        "cue_end": 100800
+      },
+      {
+        "action": "face",
+        "first_frame": 255,
+        "frames": 15,
+        "transition": "cut",
+        "transition_frames": 0,
+        "cue_start": null,
+        "cue_end": null
+      }
+    ],
+    "video_rendered": true,
+    "render_clock_matches_audio": true,
+    "denoising": true,
+    "denoising_method": "ffmpeg-spatial-nlmeans",
+    "cycles_samples": 8,
+    "width": 270,
+    "height": 480,
+    "encoded_fps": "60/1",
+    "encoded_video_frames": 270,
+    "encoded_duration_seconds": 4.5,
+    "encoded_audio_duration_seconds": 4.5,
+    "decode_ok": true,
+    "native_frame_times_verified": true,
+    "auxiliary_outgoing_frames": 20,
+    "unique_rendered_pngs": 270,
+    "transition_feather": 0.11
+  },
+  "hd_motion": {
+    "native_fps": 30,
+    "width": 720,
+    "height": 1280,
+    "frame_count": 12,
+    "unique_rendered_frames": 12,
+    "duration_seconds": 0.4,
+    "cycles_samples": 8,
+    "denoising_method": "ffmpeg-spatial-nlmeans",
+    "decode_ok": true,
+    "silent_motion_only": true,
+    "action": "walk"
+  },
+  "hd_still_comparison": {
+    "width": 720,
+    "height": 1280,
+    "cycles_samples": 12,
+    "raw_highpass_std": 9.892145533285483,
+    "denoised_highpass_std": 1.7402365412403826,
+    "roi_pixels": [
+      30,
+      30,
+      280,
+      200
+    ],
+    "metric": "luminance high-pass residual std, Gaussian sigma 1.1, flat background region; not artistic quality"
+  }
+}

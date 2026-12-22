@@ -1,0 +1,22 @@
+{
+  "title": "Motion and pigment continuity at native 60 fps",
+  "shots": [
+    {
+      "action": "walk",
+      "seconds": 0.6
+    },
+    {
+      "action": "turn",
+      "seconds": 1.6,
+      "transition": "pigment-dissolve"
+    },
+    {
+      "action": "speech",
+      "seconds": 2.04
+    },
+    {
+      "action": "face",
+      "seconds": 0.25
+    }
+  ]
+}

@@ -55,3 +55,8 @@ for a more readable technical preview; use a different folder per test.
 4. No new Hindi voice generation/API usage or production film in this pass.
 
 See QA-2026-12-22.json for the measured draft render and geometry reports.
+
+## Newer quality continuation
+See [QUALITY-2026-12-22.md](QUALITY-2026-12-22.md) and
+[QA-QUALITY-2026-12-22.json](QA-QUALITY-2026-12-22.json) for the subsequent
+native 60 FPS, HD motion, spatial denoising and pigment-transition work.

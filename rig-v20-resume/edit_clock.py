@@ -51,15 +51,15 @@ def compile_plan(plan,fps,speech_samples):
                 raise ValueError("Speech exceeds V19 shot duration limit")
             start=cursor*spf+LEAD;end=start+speech_samples
         mode=row.get("transition","cut")
-        if mode not in ("cut","paper-dissolve"):
+        if mode not in ("cut","paper-dissolve","pigment-dissolve"):
             raise ValueError("Unknown transition")
         n=0
         # The renderer has 60 ms lead-in for speech, insufficient for a dissolve.
         # Avoid exposing mouths over speech, or blending outgoing spoken shots.
-        if mode=="paper-dissolve" and shots and action!="speech" and shots[-1].action!="speech":
-            n=min(math.floor(Fraction(1,4)*fps),count-2,shots[-1].frames-1)
+        if mode in ("paper-dissolve","pigment-dissolve") and shots and action!="speech" and shots[-1].action!="speech":
+            n=min(math.floor(Fraction(7,20)*fps) if mode=="pigment-dissolve" else math.floor(Fraction(1,4)*fps),count-2,shots[-1].frames-1)
             if n<3:n=0
-        shots.append(Shot(action,cursor,count,"paper-dissolve" if n else "cut",n,start,end))
+        shots.append(Shot(action,cursor,count,mode if n else "cut",n,start,end))
         cursor+=count
     if cursor>60*fps:
         raise ValueError("Plan exceeds 60-second V19 limit")
@@ -67,7 +67,7 @@ def compile_plan(plan,fps,speech_samples):
 
 def normalized_plan(plan,shots,fps):
     return {"title":plan.get("title","V20 resume QA"),"shots":[
-        {"action":s.action,"seconds":s.frames/fps} for s in shots]}
+        {"action":s.action,"seconds":s.frames/fps,**({"outgoing_transition_frames":s.transition_frames} if s.transition=="pigment-dissolve" else {})} for s in shots]}
 
 def render_audio(shots,fps,source):
     if source.dtype!=np.dtype("<i2") or source.ndim!=1:
@@ -119,3 +119,25 @@ def paper_transition(previous,current,step,count):
     alpha=alpha*alpha*(3-2*alpha)
     a,b=(previous,paper) if u<=.5 else (paper,current)
     return np.rint(np.asarray(a,dtype=np.float32)*(1-alpha)+np.asarray(b,dtype=np.float32)*alpha).clip(0,255).astype(np.uint8)
+
+def pigment_transition(previous,current,step,count):
+    """Moving two-shot pigment reveal. No blank paper flash, no frame interpolation.
+    A deterministic feathered field travels over the image; source endpoints are exact.
+    """
+    if count<3 or not 0<=step<count or previous.shape!=current.shape or previous.ndim!=3 or previous.shape[-1]!=3:
+        raise ValueError("Invalid pigment transition frame")
+    if step==0:return previous.copy()
+    if step==count-1:return current.copy()
+    h,w,_=previous.shape
+    y,x=np.ogrid[0:1:complex(h),0:1:complex(w)]
+    field=.72*x+.28*y+.055*np.sin(21*x+13*y)+.025*np.sin(51*x-39*y)
+    field=(field-field.min())/max(1e-8,field.max()-field.min())
+    u=step/(count-1);u=u*u*(3-2*u)
+    feather=.11
+    center=(1+2*feather)*u-feather
+    a=np.clip((center-field+feather)/(2*feather),0,1)
+    a=(a*a*(3-2*a))[:,:,None]
+    # Mix in approximately linear light to avoid a murky seam.
+    old=(previous.astype(np.float32)/255.)**2.2
+    new=(current.astype(np.float32)/255.)**2.2
+    return np.rint(255*np.clip(old*(1-a)+new*a,0,1)**(1/2.2)).astype(np.uint8)
