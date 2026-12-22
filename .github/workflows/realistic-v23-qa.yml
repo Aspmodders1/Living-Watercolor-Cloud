@@ -1,0 +1,45 @@
+name: V23 Realistic Character Portrait QA
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['rig-v23/**', '.github/workflows/realistic-v23-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portrait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - name: Detect Blender Python version
+        id: abi
+        run: |
+          blender -b --python-expr "import sys; print('V23PY='+str(sys.version_info.major)+'.'+str(sys.version_info.minor))" | tee /tmp/v23-python.txt
+          version=$(sed -n 's/^V23PY=//p' /tmp/v23-python.txt | head -1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.abi.outputs.version }}
+      - run: |
+          python -m pip install --target "$RUNNER_TEMP/v23-pydeps" numpy pillow
+          echo "V19_PYDEPS=$RUNNER_TEMP/v23-pydeps" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$RUNNER_TEMP/v23-pydeps" >> "$GITHUB_ENV"
+      - name: Validate actual Blender geometry and speech performance
+        run: |
+          mkdir -p v23-output
+          blender -b -t 4 --python-exit-code 1 --python rig-v23/validate.py -- v23-output/geometry.json
+      - name: Render native 30 FPS realistic dialogue
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python rig-v23/portrait.py -- --out v23-output/frames --mode dialogue --fps 30 --width 540 --height 960 --samples 12
+          python rig-v23/encode.py --frames v23-output/frames --output v23-output/V23-Realistic-Portrait.mp4
+          cp v23-output/frames/{qa.json,trace.json,meta.json,audio.wav} v23-output/
+          rm -rf v23-output/frames
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V23-portrait-${{ github.run_number }}
+          path: v23-output/
+          retention-days: 7
