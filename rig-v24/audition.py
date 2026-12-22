@@ -16,6 +16,7 @@ from rig_mesh import armature,mesh,bind,material,loft,blend
 from demo import scene_setup,hide,camera
 from pose import pose_rig
 from locomotion import walk
+from grip import cup as calibrated_cup
 from mathutils import Vector
 
 def setup():
@@ -60,7 +61,7 @@ def setup():
       (.99,.233,.167,0,{'pelvis':1.}),(1.04,.218,.151,-.012,blend('pelvis','spine',.25)),
       (1.14,.210,.160,-.015,blend('pelvis','spine',.80)),(1.23,.238,.179,-.020,blend('spine','chest',.45)),
       (1.30,.242,.158,-.015,{'chest':1.}),(1.36,.225,.128,-.009,{'chest':1.}),
-      (1.397,.155,.102,-.006,{'chest':1.}),(1.422,.077,.066,-.010,{'neck':1.})]:
+      (1.397,.155,.102,-.006,{'chest':1.}),(1.422,.082,.074,.012,{'neck':1.})]:
         rings.append(((0,cy,z),rx,ry,(0,0,1),wg))
     tunic=loft('Original relaxed teal tunic',rings,cloth,rig,64)
     # Open the hem instead of retaining loft's closing disk across legs.
@@ -70,18 +71,21 @@ def setup():
     bm.to_mesh(tunic.data);bm.free();tunic.data.update()
     sm=tunic.modifiers.new('Woven cloth silhouette','SUBSURF');sm.levels=1;sm.render_levels=2
     solid=tunic.modifiers.new('Fabric thickness','SOLIDIFY');solid.thickness=.003;solid.offset=-1
-    # Thin tall neck seam and low band: skin connects head to garment.
-    neck=loft('V24 continuous neck bridge',[
-      ((0,-.015,1.375),.062,.058,(0,0,1),{'chest':.5,'neck':.5}),
-      ((0,-.012,1.418),.060,.055,(0,0,1),{'neck':1.}),
-      ((0,-.010,1.45),.059,.054,(0,0,1),{'neck':.80,'head':.20}),
-      ((0,-.008,1.482),.063,.058,(0,0,1),{'neck':.60,'head':.40})],skin,rig,48)
+    # Use one anatomical neck, fitted to a real open collar.
+    # The previous overlapping skin cylinder caused a visible hard seam.
+    from neckline import fitted_neck
+    P.VERT=fitted_neck(P.VERT)
     trim=material('Muted blue-green woven collar trim',(.035,.105,.101),.87,.12)
-    collar=loft('Low embroidered collar',[
-      ((0,-.01,1.400),.082,.073,(0,0,1),{'neck':1.}),
-      ((0,-.01,1.422),.075,.069,(0,0,1),{'neck':1.}),
-      ((0,-.01,1.482),.078,.075,(0,0,1),{'neck':1.})],trim,rig,48)
-    sm=collar.modifiers.new('Soft collar edge','SUBSURF');sm.levels=1;sm.render_levels=1
+    collar=loft('Fitted open woven collar',[
+      ((0,.012,1.393),.104,.091,(0,0,1),{'chest':.45,'neck':.55}),
+      ((0,.017,1.416),.088,.079,(0,0,1),{'neck':1.}),
+      ((0,.020,1.453),.080,.074,(0,0,1),{'neck':1.}),
+      ((0,.020,1.470),.078,.072,(0,0,1),{'neck':1.})],trim,rig,64)
+    bm=bmesh.new();bm.from_mesh(collar.data)
+    bmesh.ops.delete(bm,geom=[f for f in bm.faces if len(f.verts)>4],context='FACES_ONLY')
+    bm.to_mesh(collar.data);bm.free();collar.data.update()
+    sm=collar.modifiers.new('Soft collar edge','SUBSURF');sm.levels=1;sm.render_levels=2
+    so=collar.modifiers.new('Woven collar thickness','SOLIDIFY');so.thickness=.003;so.offset=-1
     for side in ('L','R'):
         e,wrist=K.REST['forearm.'+side];axis=K.unit(wrist-e)
         rings=[]
@@ -112,7 +116,7 @@ def evaluate(body,rig,q):
     base=np.linalg.norm(q[EDGES[:,1]]-q[EDGES[:,0]],axis=1)
     sub=body.modifiers[-1];sub.show_viewport=False
     result=[]
-    for act,fn,duration in [('walk',walk,1.18),('turn',K.turn,2.),('sit',K.sit,2.),('cup',K.cup,4.)]:
+    for act,fn,duration in [('walk',walk,1.18),('turn',K.turn,2.),('sit',K.sit,2.),('cup',calibrated_cup,4.)]:
         for t in np.linspace(0,duration,13):
             state=fn(float(t));pose_rig(rig,*state[:2]);bpy.context.view_layer.update()
             dg=bpy.context.evaluated_depsgraph_get();ev=body.evaluated_get(dg);me=ev.to_mesh()
@@ -125,7 +129,7 @@ def evaluate(body,rig,q):
     return result
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--mode',choices=['stills','walk'],default='stills')
+    p=argparse.ArgumentParser();p.add_argument('--out',required=True);p.add_argument('--mode',choices=['stills','walk','cup'],default='stills')
     p.add_argument('--width',type=int,default=360);p.add_argument('--height',type=int,default=640);p.add_argument('--samples',type=int,default=8)
     p.add_argument('--fps',type=int,default=30);p.add_argument('--seconds',type=float,default=1.18)
     args=p.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
@@ -143,12 +147,19 @@ def main():
     if args.mode=='stills':
         shots=[('front',K.make_pose(),(.4,-3.9,1.12),(0,-.01,.92),56),
                ('side',walk(.43), (3.4,-2.15,1.12),(0,-.2,.92),56),
-               ('hand',K.cup(1.85),(-.95,-1.45,1.53),(-.35,-.35,1.22),66)]
+               ('hand',calibrated_cup(1.85),(-.95,-1.45,1.53),(-.35,-.35,1.22),66)]
         for name,pose,loc,look,lens in shots:
             hide([cup],name!='hand')
             if name=='hand':cup.location=pose[3]
             pose_rig(rig,*pose[:2]);bpy.context.view_layer.update();camera(cam,loc,look,lens)
             scene.render.filepath=str(out/(name+'.png'));bpy.ops.render.render(write_still=True)
+    elif args.mode=='cup':
+        hide(table+[cup],False)
+        scene.render.fps=args.fps
+        for f in range(math.ceil(args.seconds*args.fps)):
+            t=f/args.fps;state=calibrated_cup(t);cup.location=state[3]
+            pose_rig(rig,*state[:2]);camera(cam,(-.85,-2.75,1.62),(-.15,-.18,1.13),49)
+            bpy.context.view_layer.update();scene.render.filepath=str(out/f'{f:05d}.png');bpy.ops.render.render(write_still=True)
     else:
         scene.render.fps=args.fps
         for f in range(math.ceil(args.seconds*args.fps)):

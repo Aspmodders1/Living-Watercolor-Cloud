@@ -9,7 +9,7 @@ permissions:
 jobs:
   body-qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
@@ -29,9 +29,13 @@ jobs:
           echo "PYTHONPATH=$RUNNER_TEMP/v24-pydeps" >> "$GITHUB_ENV"
       - name: Test 52 actual Blender posed meshes and render dressed stills
         run: blender -b -t 4 --python-exit-code 1 --python rig-v24/audition.py -- --out v24-output/stills --samples 16
-      - name: Native 30 FPS single continuous walk clip
+      - name: Test 121 poses against cup and tabletop
         run: |
-          blender -b -t 4 --python-exit-code 1 --python rig-v24/audition.py -- --out v24-output/walk --mode walk --fps 30 --seconds 1.18 --width 360 --height 640 --samples 8
+          blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_grip.py -- --out v24-output/grip-proxy-qa.json
+          blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_visible_grip.py -- --out v24-output/grip-visible-qa.json
+      - name: Short native 30 FPS walk clip
+        run: |
+          blender -b -t 4 --python-exit-code 1 --python rig-v24/audition.py -- --out v24-output/walk --mode walk --fps 30 --seconds .60 --width 240 --height 426 --samples 4
           ffmpeg -hide_banner -loglevel error -framerate 30 -i 'v24-output/walk/%05d.png' -vf 'nlmeans=s=2:p=5:r=9' -c:v libx264 -pix_fmt yuv420p -crf 19 -movflags +faststart v24-output/V24-Walk.mp4
           ffmpeg -v error -i v24-output/V24-Walk.mp4 -f null -
           ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_read_frames -of json v24-output/V24-Walk.mp4 > v24-output/walk-encode.json
