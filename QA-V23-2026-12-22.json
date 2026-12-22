@@ -1,0 +1,37 @@
+{
+  "version": "V23 realistic character portrait prototype",
+  "tested_code_commit": "5f16a8a92dede9b08baf916c78a2679c4b65ec25",
+  "reference_review": "135-second user video inspected at sparse and dense frame intervals; realistic anatomy, strand hair, detailed cloth, layered environments, eye/hand/body acting and camera angles. No reference footage or identity copied.",
+  "geometry": {
+    "status": "PASS",
+    "head_vertices": 4350,
+    "head_faces": 4324,
+    "expression_shapes": 16,
+    "rig_bones": 47,
+    "evaluated_frames": 61,
+    "peak_jaw_shape": 0.8500000238418579,
+    "peak_blink_shape": 0.9829317927360535,
+    "source_audio_samples": 46560,
+    "limitation": "Close-up prototype; licensed facial targets are retargeted to existing verified speech clock, not independently verified phoneme geometry or full-body animation."
+  },
+  "render": {
+    "frames": 62,
+    "fps": 30,
+    "dimensions": [
+      360,
+      640
+    ],
+    "source_samples": 46560,
+    "source_bit_exact": true,
+    "mesh_vertices": 4350,
+    "shapes": 16,
+    "quality_method": "ffmpeg-spatial-nlmeans",
+    "unique_frames": 62,
+    "decode_ok": true,
+    "encoded_duration_seconds": 2.066667,
+    "encoded_audio_duration_seconds": 2.067
+  },
+  "visual_review": "Initial render too pale and missing brows. Improved skin and lighting, brow hairs, hairline, sleeve silhouette, 3D teeth/tongue, and soft scene depth; full blink and speech sampled and reviewed. Still stylized and body/cloth/hair realism and natural gestures substantially behind reference. No full-body claim.",
+  "cloud_run": 51032039981,
+  "cloud_status_at_checkpoint": "in_progress"
+}
