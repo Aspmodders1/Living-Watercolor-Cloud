@@ -1,7 +1,8 @@
 """Validate the realistic head mesh and retargeted facial shapes in Blender."""
-import sys, json
+import sys, json, os
 from pathlib import Path
 import bpy
+if os.environ.get('V19_PYDEPS'):sys.path.insert(0,os.environ['V19_PYDEPS'])
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from portrait import D,VERT,FACES,add_head,add_eyes,add_brows,add_oral,set_expression,armature,pose_rig,K,Speech,speech_act,performance

@@ -1,0 +1,16 @@
+{
+  "status": "DATA_AND_REST_ANCHOR_PASS",
+  "vertices": 9175,
+  "faces": 9148,
+  "mapped_bones": 47,
+  "max_anchor_error_m": 1.6943551349561353e-16,
+  "edge_ratios_relative_to_uniform_scale": {
+    "p01": 0.6147044181513274,
+    "p50": 1.0410079736699147,
+    "p99": 1.8193067879451836,
+    "maximum": 4.339863796764973
+  },
+  "extreme_edge_count": 10,
+  "measured_edge_count": 18322,
+  "limits": "A first rest-space blend candidate only; seam distortions and clothed visual tests remain. No body render or natural movement quality claim."
+}
