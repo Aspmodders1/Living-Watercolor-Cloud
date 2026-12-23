@@ -1,0 +1,88 @@
+name: OmniRoute Cinema Brain
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['omni-brain/**', '.github/workflows/omniroute-brain.yml']
+  workflow_dispatch:
+    inputs:
+      idea:
+        description: Original Hindi story idea, kept in this run
+        type: string
+        required: false
+        default: 'एक रात तारा को बंद कमरे से अपने लापता पिता की आवाज सुनाई देती है। माँ उसे दरवाजा खोलने से रोकती है। एक छोटा suspense दृश्य बनाओ।'
+      seconds:
+        description: Approximate planned seconds (10–900; real duration comes from speech)
+        type: number
+        default: 20
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: omni-brain
+  cancel-in-progress: false
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy
+      - run: python omni-brain/test_brain.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50757958264
+          name: bandbox-complete-voice
+          path: source-audio
+      - name: Compile actual cached original speech to V25 render manifest
+        run: python omni-brain/bandbox_fixture.py --source source-audio --out verified-regression
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omni-brain-real-audio-regression
+          path: verified-regression/
+          retention-days: 7
+  local-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMNIROUTE_BASE_URL: http://127.0.0.1:20128/v1
+      OMNIROUTE_MODEL: localcinema/qwen2.5:3b-instruct-q4_K_M
+      OMNIROUTE_FREE_MODELS: localcinema/qwen2.5:3b-instruct-q4_K_M
+      OMNIROUTE_LOCAL_ONLY: '1'
+      LWC_IDEA: ${{ inputs.idea || 'तारा को रात में बंद कमरे से पिता की आवाज आती है। माँ उसे रोकती है। तीन या चार छोटी हिंदी पंक्तियों में suspense दृश्य।' }}
+      LWC_SECONDS: ${{ inputs.seconds || 20 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run official Ollama on this free CPU runner (no external account)
+        run: |
+          docker run -d --name cinema-ollama --network host -e OLLAMA_HOST=127.0.0.1:11434 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 -e OLLAMA_CONTEXT_LENGTH=4096 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec cinema-ollama ollama pull qwen2.5:3b-instruct-q4_K_M
+      - name: Start real pinned OmniRoute server, fresh isolated credentials
+        run: |
+          pw=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+          echo "::add-mask::$pw"
+          echo "ROUTER_BOOTSTRAP_PASSWORD=$pw" >> "$GITHUB_ENV"
+          docker run -d --name cinema-omniroute --network host -e HOSTNAME=127.0.0.1 -e PORT=20128 -e "INITIAL_PASSWORD=$pw" -e REQUIRE_API_KEY=false -e OMNIROUTE_MEMORY_MB=1024 cheaperinference/omniroute:3.8.56
+      - name: Configure local-only route and verify exact model catalog
+        run: python omni-brain/bootstrap_router.py
+      - name: Generate and validate an actual Hindi scene plan through OmniRoute
+        run: python omni-brain/brain.py --idea-env --seconds "$LWC_SECONDS" --out ai-plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omni-brain-actual-model-plan
+          path: ai-plan/
+          retention-days: 7
+      - name: Stop temporary services
+        if: always()
+        run: |
+          docker rm -f cinema-omniroute cinema-ollama || true
