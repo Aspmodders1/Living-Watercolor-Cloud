@@ -1,0 +1,98 @@
+name: V25 Band Kamra full 3D short
+on:
+  push:
+    branches: [hybrid-v10-development]
+    paths: ['production-v25/**', '.github/workflows/production-v25.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50757958264
+          name: bandbox-complete-voice
+          path: source-audio
+      - run: python production-v25/prepare.py --source source-audio --out prepared
+      - uses: actions/upload-artifact@v4
+        with:
+          name: V25-prepared
+          path: prepared/
+          retention-days: 7
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: V25-prepared
+          path: prepared
+      - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg
+      - name: Detect Blender Python version
+        id: abi
+        run: |
+          blender -b --python-expr "import sys; print('V25PY='+str(sys.version_info.major)+'.'+str(sys.version_info.minor))" | tee /tmp/v25-python.txt
+          version=$(sed -n 's/^V25PY=//p' /tmp/v25-python.txt | head -1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.abi.outputs.version }}
+      - run: |
+          python -m pip install --target "$RUNNER_TEMP/v25-pydeps" numpy pillow
+          echo "V19_PYDEPS=$RUNNER_TEMP/v25-pydeps" >> "$GITHUB_ENV"
+      - name: Render actual 3D frames, native 30 FPS
+        run: |
+          blender -b -t 4 --python-exit-code 1 -P production-v25/render_shot.py -- --manifest prepared/manifest.json --shot ${{ matrix.shot }} --out frames --width 720 --height 1280 --samples 12 --threads 4
+      - name: Encode spatially denoised shot and check frame count
+        run: |
+          mkdir -p shots
+          id=$(printf '%02d' ${{ matrix.shot }})
+          ffmpeg -v error -y -framerate 30 -i frames/%05d.png -vf "nlmeans=s=5.5:p=7:r=11" -c:v libx264 -threads 4 -preset fast -crf 17 -pix_fmt yuv420p "shots/shot-$id.mp4"
+          expected=$(python -c "import json; print(json.load(open('prepared/manifest.json'))['shots'][${{ matrix.shot }}]['frames'])")
+          actual=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "shots/shot-$id.mp4")
+          test "$actual" = "$expected"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: V25-shot-${{ matrix.shot }}
+          path: shots/
+          retention-days: 7
+  finish:
+    needs: [prepare, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: V25-prepared
+          path: prepared
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: V25-shot-*
+          merge-multiple: true
+          path: shots
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+      - run: python production-v25/finish.py --prepared prepared --shots shots --out final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Band-Kamra-Part-1-V25
+          path: final/
+          retention-days: 7
