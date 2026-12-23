@@ -56,3 +56,18 @@ ffmpeg -framerate 30 -i embrace-clip/%05d.png -vf 'nlmeans=s=2:p=5:r=9' -c:v lib
 ```
 
 Final sampled pose QA is in QA-V24.4-EMBRACE-2026-12-22.json. The donor and actual visible cloth/skin panel each pass 145 samples at 30 FPS; the actual two panels have zero BVH overlap pairs, zero sampled penetration >2 mm, and held near-contact counts of at least 54/31 per character. Contact means sampled clearance within 4 mm, not a simulated force. No measured planted ankle motion. Fabric morphs move only shirt interior at the raw key level, with measured 2.526 mm maximum difference on the evaluated posed mesh; this is not physical cloth simulation. Head/collar/shoes, self-intersection, friction/contact pressure, continuous-time collision, photorealism, and frontal hug remain unverified. The character silhouette and neck/hem finish are still stylized.
+
+## V24.5 face-to-face two-arm hug
+
+`frontal_hug.py` creates an original 5.2s frontal embrace with both actors using both arms, separated high shoulder and low waist lanes, individual four-wrist contact calibration, and sequential anchored foot steps. The prior side embrace and cup retain the existing controllers/wardrobe. The fitted fabric has pose-driven tension/sway morphs, not simulated cloth mechanics.
+
+```sh
+blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_frontal_hug.py -- --out frontal-qa.json --extras --verify
+PYTHONPATH=rig-v24:rig-v19 python rig-v24/qa_frontal_motion.py --out frontal-motion.json
+blender -b -t 4 --python-exit-code 1 --python rig-v24/qa_cloth_motion.py -- --action frontal_hug --out frontal-cloth.json
+blender -b -t 4 --python-exit-code 1 --python rig-v24/interaction_audition.py -- --action frontal_hug --out frontal-stills --samples 8
+blender -b -t 4 --python-exit-code 1 --python rig-v24/interaction_audition.py -- --action frontal_hug --mode clip --out frontal-clip --fps 30 --width 320 --height 320 --samples 4
+ffmpeg -framerate 30 -i frontal-clip/%05d.png -vf 'nlmeans=s=2:p=5:r=9' -c:v libx264 -pix_fmt yuv420p -movflags +faststart frontal.mp4
+```
+
+V24.5 QA: 157 sampled poses, zero visible panel vertex penetrations >2 mm, zero inter-panel BVH overlaps, zero selected separate head/collar/shoe overlaps, minimum sampled gap +0.259 mm. A-L/A-R/B-L/B-R held near-contact vertex minima 61/22/57/56. Measured planted ankle slide zero; exact rig bone lengths. Includes both approach and release, not merely hold. No self-collision, hair/eye collision, continuous-time physics or simulated pressure certification. Wrist orientation can turn as much as 24.3 degrees per 30 FPS sample; visual timing remains stylized and requires further polish. Cloth morph max actual evaluated displacement 2.543 mm; raw skin vertex modifications zero. See QA-V24.5-FRONTAL-2026-12-23.json.
