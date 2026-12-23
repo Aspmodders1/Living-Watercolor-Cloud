@@ -52,7 +52,7 @@ jobs:
       OMNIROUTE_MODEL: localcinema/qwen2.5:3b-instruct-q4_K_M
       OMNIROUTE_FREE_MODELS: localcinema/qwen2.5:3b-instruct-q4_K_M
       OMNIROUTE_LOCAL_ONLY: '1'
-      LWC_IDEA: ${{ inputs.idea || 'तारा को रात में बंद कमरे से पिता की आवाज आती है। माँ उसे रोकती है। तीन या चार छोटी हिंदी पंक्तियों में suspense दृश्य।' }}
+      LWC_IDEA: ${{ inputs.idea || 'तारा को रात में बंद कमरे से पिता की आवाज आती है। माँ उसे रोकती है। एक तेज़, संवाद और narration वाला suspense दृश्य।' }}
       LWC_SECONDS: ${{ inputs.seconds || 20 }}
     steps:
       - uses: actions/checkout@v4
@@ -67,7 +67,7 @@ jobs:
           echo "Using validated stable image: $chosen"
       - name: Run official Ollama on this free CPU runner (no external account)
         run: |
-          docker run -d --name cinema-ollama --network host -e OLLAMA_HOST=127.0.0.1:11434 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 -e OLLAMA_CONTEXT_LENGTH=4096 ollama/ollama:latest
+          docker run -d --name cinema-ollama --network host -e OLLAMA_HOST=127.0.0.1:11434 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 -e OLLAMA_CONTEXT_LENGTH=8192 ollama/ollama:latest
           for i in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
             sleep 2
@@ -88,6 +88,17 @@ jobs:
           name: omni-brain-actual-model-plan
           path: ai-plan/
           retention-days: 7
+      - name: Verify a distinct longer 35-second Hindi story through the same real model
+        if: github.event_name == 'push'
+        env:
+          LWC_IDEA: 'तारा को पापा की पुरानी तस्वीर के पीछे एक रहस्यमयी संदेश मिलता है। माँ उसे बताती है कि तस्वीर में एक राज़ छिपा है। तभी बंद दरवाजे से आवाज आती है। संवाद, प्रतिक्रिया और suspense के साथ कहानी।'
+        run: python omni-brain/brain.py --idea-env --seconds 35 --out ai-plan-longer
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: omni-brain-actual-model-longer-plan
+          path: ai-plan-longer/
+          retention-days: 7
       - name: Show bounded service status on failure
         if: failure()
         run: |
@@ -97,3 +108,4 @@ jobs:
         if: always()
         run: |
           docker rm -f cinema-omniroute cinema-ollama || true
+

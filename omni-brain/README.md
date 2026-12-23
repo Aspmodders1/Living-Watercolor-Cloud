@@ -60,3 +60,7 @@ Local Ollama Docker guide at github.com/cheaper-inference/OmniRoute.
 The repository and workflow artifacts are public; do not enter private
 personal information, unpublished confidential material or credentials in
 manual workflow inputs. Generated chapters are not published to YouTube.
+
+
+### Duration-aware planning (V26.4)
+The planner estimates Hindi speech length from nine previously verified V25 speech recordings, their role-specific words/second rates, and the exact compiler inter-cue/ending gaps. It rejects drafts outside ±18% (minimum ±2.5 seconds) of a chapter target, with insufficient cue/shot variety, repeated lines or invalid first hooks. At most two local-only content repairs; HTTP/quota/auth/network failures still stop immediately. `planning-report.json` contains target seconds, estimated speech/total seconds, Hindi word count and calibration provenance for each chapter. These are estimates from a small sample, not new TTS measurements. An actual compiled render still uses WAV clocks; no automatic speed-stretching, and narrative continuity must be reviewed. Cached regression is separate from actual model inference.
