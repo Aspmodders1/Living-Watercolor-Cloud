@@ -12,7 +12,33 @@ concurrency:
   group: anime-engine-qa
   cancel-in-progress: true
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.detect.outputs.code }}
+      story: ${{ steps.detect.outputs.story }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: detect
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            printf 'code=true\nstory=true\n' >> "$GITHUB_OUTPUT"
+          elif ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            printf 'code=true\nstory=true\n' >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only "$BEFORE" HEAD > /tmp/changed
+            if grep -E '^anime-engine/requests/story.json$' /tmp/changed; then echo 'story=true' >> "$GITHUB_OUTPUT"; else echo 'story=false' >> "$GITHUB_OUTPUT"; fi
+            if grep -E '^(anime-engine/|\.github/workflows/blender-render.yml)' /tmp/changed | grep -v '^anime-engine/requests/story.json$'; then echo 'code=true' >> "$GITHUB_OUTPUT"; else echo 'code=false' >> "$GITHUB_OUTPUT"; fi
+          fi
   smoke:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -24,21 +50,55 @@ jobs:
       - name: Install local rendering tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg python3-numpy libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglx-mesa0 xvfb xauth
-      - name: Validate planner and create two-second test
+          sudo apt-get install -y blender ffmpeg libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglx-mesa0 xvfb xauth
+      - name: Validate planner, rig geometry, mobile UI logic
         run: |
-          /usr/bin/python3 anime-engine/test_plan.py
+          python3 anime-engine/test_plan.py
+          python3 anime-engine/test_v02.py
+          node anime-engine/studio/test_ui.js
           mkdir -p qa
-          /usr/bin/python3 anime-engine/plan.py --demo --mode "${{ matrix.mode }}" --seconds 2 --out qa/plan.json
-      - name: Render real 2D and 3D animation headlessly
+          cp "anime-engine/examples/${{ matrix.mode }}.json" qa/plan.json
+      - name: Render real hybrid character animation test
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          xvfb-run -a blender --background --threads 4 --python-exit-code 1 --python anime-engine/render.py -- --plan qa/plan.json --out frames --fps 8 --width 240
-          /usr/bin/python3 anime-engine/encode.py --plan qa/plan.json --frames frames --out qa/demo.mp4 --fps 8
-          /usr/bin/python3 verify.py qa/demo.mp4 --report qa/report.json
+          xvfb-run -a blender --background --threads 4 --python-exit-code 1 --python anime-engine/render.py -- --plan qa/plan.json --out frames --fps 12 --width 320
+          python3 anime-engine/encode.py --plan qa/plan.json --frames frames --out qa/demo.mp4 --fps 12
+          python3 anime-engine/verify_anime.py qa/demo.mp4 --plan qa/plan.json --fps 12 --report qa/report.json
       - uses: actions/upload-artifact@v4
         with:
           name: anime-qa-${{ matrix.mode }}
+          path: qa/
+          retention-days: 3
+  story-preview:
+    needs: changes
+    if: needs.changes.outputs.story == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile public story into complete plan and bounded preview
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.ANIME_GEMINI_MODEL }}
+        run: |
+          python3 anime-engine/request.py --request anime-engine/requests/story.json --out qa --preview 6
+      - name: Install local rendering tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglx-mesa0 xvfb xauth
+      - name: Render development preview
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          format="$(python3 -c 'import json; print(json.load(open("qa/request-report.json"))["format"])')"
+          args=()
+          if [ "$format" = landscape ]; then args+=(--landscape); fi
+          xvfb-run -a blender --background --threads 4 --python-exit-code 1 --python anime-engine/render.py -- --plan qa/preview.json --out frames --fps 12 --width 320 "${args[@]}"
+          python3 anime-engine/encode.py --plan qa/preview.json --frames frames --out qa/preview.mp4 --fps 12
+          python3 anime-engine/verify_anime.py qa/preview.mp4 --plan qa/preview.json --fps 12 --format "$format" --report qa/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anime-story-preview
           path: qa/
           retention-days: 3

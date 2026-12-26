@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Anime Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#10121b;--panel:#181d2b;--line:#30384b;--muted:#a4b0c4;--accent:#9be8dc;--purple:#c3b1fa;--txt:#f2f4fa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#27243f 0,transparent 44%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5}
+main{max-width:800px;margin:auto;padding:22px 18px 36px}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(150deg,#7edcce,#a997e7);color:#10121b;display:grid;place-items:center;font-size:24px;font-weight:800}h1,h2,p{margin:0}h1{font-size:21px;line-height:1.2;letter-spacing:-.4px}h2{font-size:17px;margin:0 0 12px}.muted,small{color:var(--muted);font-size:13px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}.hero{margin-bottom:20px}.hero h2{font-size:29px;line-height:1.2;letter-spacing:-.7px;margin-bottom:9px}.hero p{max-width:580px;color:var(--muted)}
+label,legend{font-size:14px;font-weight:650;display:block;margin-bottom:8px}fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}.options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.option{display:block;position:relative;margin:0;cursor:pointer}.option input{position:absolute;opacity:0;width:0;height:0}.option span{display:block;background:#111624;border:1px solid var(--line);border-radius:13px;padding:13px 12px;min-height:68px}.option b{display:block;font-size:14px}.option small{display:block;line-height:1.35;margin-top:3px;font-weight:400}.option input:checked+span{border-color:var(--accent);background:#203337;box-shadow:0 0 0 1px var(--accent)}.option input:focus-visible+span{outline:2px solid var(--purple);outline-offset:3px}
+textarea,input[type=password],input[type=text],select{width:100%;font:inherit;color:var(--txt);background:#101520;border:1px solid #3b465a;border-radius:12px;padding:12px;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--accent)}textarea{min-height:145px;resize:vertical}input[type=range]{width:100%;accent-color:var(--accent)}.split{display:flex;align-items:center;justify-content:space-between;gap:10px}.duration{font-size:20px;color:var(--accent);font-weight:700}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button,.linkbutton{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:12px;background:#222a3a;color:var(--txt);font:inherit;font-weight:650;padding:10px 15px;text-decoration:none}button:disabled{opacity:.5;cursor:not-allowed}button.primary{background:var(--accent);border-color:var(--accent);color:#132b2c;width:100%;font-size:16px;min-height:50px}a{color:var(--accent)}.note{padding:12px;border:1px solid #4b435b;background:#242033;border-radius:10px;color:#e0d6ef;font-size:13px;margin:12px 0}.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:500;line-height:1.4;margin:12px 0}.check input{margin:3px 0;accent-color:var(--accent);min-width:18px;min-height:18px}.status{white-space:pre-wrap;overflow-wrap:anywhere;background:#111624;border:1px solid var(--line);padding:13px;border-radius:12px;margin-top:12px;min-height:52px;font-size:14px}.status.success{border-color:#62b5a2;color:#b4f4df}.status.error{border-color:#d38693;color:#f1b7bc}.preview{font:12px ui-monospace,monospace;white-space:pre-wrap;max-height:210px;overflow:auto;color:#c8d2e9;background:#121723;border-radius:10px;padding:12px;display:none}.preview.show{display:block}.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-offset:3px}@media(max-width:420px){main{padding:15px 12px}.panel{padding:14px}.hero h2{font-size:25px}.formgrid{grid-template-columns:1fr}.actions>*{flex-grow:1}.option span{padding:11px 9px}}
+</style>
+</head>
+<body><main>
+<header><div class="logo" aria-hidden="true">L</div><div><h1>Living Anime Studio</h1><div class="muted">Watercolor Cinema · Hybrid Engine</div></div></header>
+<section class="hero"><h2>अपनी कहानी से animation बनाओ</h2><p>2D illustrated characters, 3D worlds और Blender rendering. Gemini केवल कहानी की planning करता है।</p></section>
+<form id="studio">
+<section class="panel"><h2>कहानी और शैली</h2>
+<fieldset><legend>Animation mode</legend><div class="options">
+<label class="option"><input type="radio" name="mode" value="emotional" checked><span><b>Emotional Anime</b><small>भावनाएँ, दोस्ती, कहानी</small></span></label>
+<label class="option"><input type="radio" name="mode" value="action"><span><b>Action Cinema</b><small>दौड़, छलांग, मुकाबला</small></span></label>
+</div></fieldset>
+<div class="split"><label for="story">अपनी कहानी लिखें</label><button type="button" id="example" style="min-height:32px;padding:4px 10px;font-size:12px">उदाहरण</button></div>
+<textarea id="story" name="story" minlength="3" maxlength="2500" required placeholder="जंगल में एक दोस्त उदास बैठा है..."></textarea>
+<div class="split"><small id="count">0 / 2500</small><small>Draft इस device पर save होता है</small></div>
+</section>
+<section class="panel"><h2>वीडियो सेटिंग्स</h2>
+<div class="split"><label for="seconds">कहानी की अवधि</label><output class="duration" id="duration">30 s</output></div>
+<input type="range" id="seconds" min="6" max="60" value="30"><div class="split muted"><span>6 सेकंड</span><span>60 सेकंड</span></div>
+<div class="formgrid" style="margin-top:16px"><div><label for="format">फॉर्मेट</label><select id="format"><option value="portrait">9:16 · Shorts / Reels</option><option value="landscape">16:9 · Landscape</option></select></div><div><label for="planner">Story planner</label><select id="planner"><option value="rules">बिना AI · Rules</option><option value="gemini">Gemini free-tier text*</option></select></div></div>
+<p class="note">GitHub-hosted runner अभी अधिकतम 6 सेकंड का development preview बनाता है, साथ में पूरी 60 सेकंड तक की validated plan JSON। लंबे production render के लिए उपयुक्त rendering host चाहिए। *Gemini के लिए repository secret और free-tier text model variable सेट होना चाहिए।</p>
+</section>
+<section class="panel"><h2>GitHub पर preview बनाएं</h2><p class="muted">Repository: Aspmodders1/Living-Watercolor-Cloud<br>Branch: hybrid-anime-engine</p>
+<label for="token" style="margin-top:14px">GitHub fine-grained token (optional)</label><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="केवल इस session के लिए"><small>Contents: Read and write; Actions: Read. Token कभी save या commit नहीं होता।</small>
+<label class="check"><input id="publicConsent" type="checkbox">मैं समझता हूँ कि इस public repository में कहानी और request JSON सार्वजनिक दिखाई देंगे।</label>
+<button id="generate" class="primary" type="submit">Generate preview on GitHub</button>
+<div class="actions"><button id="copy" type="button">Copy request JSON</button><button id="download" type="button">Download JSON</button><a id="manual" class="linkbutton" target="_blank" rel="noopener" href="https://github.com/Aspmodders1/Living-Watercolor-Cloud/edit/hybrid-anime-engine/anime-engine/requests/story.json">GitHub में edit</a></div>
+<details style="margin-top:12px"><summary class="muted">बिना token के कैसे भेजें?</summary><p class="muted">Copy request JSON दबाएं, GitHub में edit खोलें, पूरी पुरानी JSON को बदलें और इसी branch में commit करें। उसके बाद Actions में job दिखेगा।</p></details>
+<pre id="jsonPreview" class="preview"></pre>
+<div id="status" class="status" role="status" aria-live="polite">अभी कोई job शुरू नहीं किया गया।</div>
+<div class="actions"><button id="refresh" type="button" disabled>Refresh job status</button><a id="runLink" class="linkbutton" target="_blank" rel="noopener" href="https://github.com/Aspmodders1/Living-Watercolor-Cloud/actions?query=branch%3Ahybrid-anime-engine">Open GitHub Actions</a></div>
+</section>
+</form><div class="footer">Original procedural animation · no Runway or video AI credits</div>
+</main>
+<script>
+"use strict";
+const repo="Aspmodders1/Living-Watercolor-Cloud",branch="hybrid-anime-engine",path="anime-engine/requests/story.json";
+const api="https://api.github.com/repos/"+repo,el=id=>document.getElementById(id),form=el("studio");
+let lastCommit=null,busy=false,jobId=null;const storageKey="living-anime-studio-draft-v02";
+function status(message,kind=""){el("status").textContent=message;el("status").className="status"+(kind?" "+kind:"")}
+function currentScope(){return {version:1,request_id:"mobile-"+Date.now()+"-"+Math.random().toString(36).slice(2,9),story:el("story").value.trim(),mode:form.elements.mode.value,seconds:Number(el("seconds").value),planner:el("planner").value,format:el("format").value}}
+function request(){const r=currentScope();if(r.story.length<3||r.story.length>2500)throw Error("कहानी 3 से 2500 अक्षर की होनी चाहिए।");return r}
+function sync(){el("duration").value=el("seconds").value+" s";el("count").textContent=el("story").value.length+" / 2500";try{let r=currentScope();delete r.request_id;localStorage.setItem(storageKey,JSON.stringify(r))}catch{}}
+try{let saved=JSON.parse(localStorage.getItem(storageKey)||"null");if(saved){el("story").value=typeof saved.story==="string"?saved.story.slice(0,2500):"";if(["emotional","action"].includes(saved.mode))form.elements.mode.value=saved.mode;el("seconds").value=Math.max(6,Math.min(60,Number(saved.seconds)||30));if(["rules","gemini"].includes(saved.planner))el("planner").value=saved.planner;if(["portrait","landscape"].includes(saved.format))el("format").value=saved.format}}catch{}
+sync();form.addEventListener("input",e=>{if(e.target.id!=="token"&&e.target.id!=="publicConsent")sync()});
+el("example").onclick=()=>{el("story").value=form.elements.mode.value==="action"?"खंडहर में आरि अपना बचाव करता है। मीरा तेजी से दौड़ती है, आरि छलांग लगाता है, फिर दोनों हमले से बचकर संभलते हैं।":"जंगल में एक दोस्त उदास है। दूसरा दोस्त उसका हाथ थामकर मदद करता है। अंत में दोनों मुस्कुराते हैं।";sync()};
+function showJSON(r){const text=JSON.stringify(r,null,2);el("jsonPreview").textContent=text;el("jsonPreview").classList.add("show");return text}
+el("copy").onclick=async()=>{try {let text=showJSON(request());try{await navigator.clipboard.writeText(text);status("Request JSON copied. GitHub में paste करके commit करें।","success")}catch{status("JSON नीचे दिख रहा है; उसे select करके copy करें।")}}catch(err){status(err.message,"error")}};
+el("download").onclick=()=>{try{let json=showJSON(request());let url=URL.createObjectURL(new Blob([json],{type:"application/json"}));let a=document.createElement("a");a.href=url;a.download="story.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status("story.json download शुरू किया। GitHub में request file बदलें।","success")}catch(err){status(err.message,"error")}};
+function asBase64(s){const bytes=new TextEncoder().encode(s);let b="";for(let i=0;i<bytes.length;i++)b+=String.fromCharCode(bytes[i]);return btoa(b)}
+async function gh(url,token,opts={}){const h={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opts.headers||{})}; if(token)h.Authorization="Bearer "+token;const res=await fetch(url,{...opts,headers:h,cache:"no-store"});if(!res.ok)throw Error("GitHub HTTP "+res.status+(res.status===401?" — token invalid":res.status===403?" — permission or rate limit":res.status===409?" — request conflict, reload and retry":res.status===404?" — repository/token/path access":""));return res.json()}
+form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;try{
+ const r=request(),token=el("token").value.trim();if(!el("publicConsent").checked)throw Error("Public story acknowledgement चुनें।");if(!token)throw Error("Token डालें, या Copy request JSON और GitHub edit का उपयोग करें।");
+ busy=true;el("generate").disabled=true;status("GitHub request file की वर्तमान version जाँच रहे हैं…");
+ const existing=await gh(api+"/contents/"+path+"?ref="+encodeURIComponent(branch),token);
+ const payload={message:"Submit anime development preview "+r.request_id,branch,sha:existing.sha,content:asBase64(JSON.stringify(r,null,2)+"\n")};
+ const result=await gh(api+"/contents/"+path,token,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ lastCommit=result.commit.sha;jobId=r.request_id;el("refresh").disabled=false;status("Request committed: "+lastCommit.slice(0,8)+"\nGitHub Actions queue में जा सकती है। Refresh job status दबाएं।","success");
+ }catch(err){status(err.message,"error")}finally{busy=false;el("generate").disabled=false}});
+el("refresh").onclick=async()=>{if(!lastCommit)return;try{
+ const results=await gh(api+"/actions/runs?branch="+encodeURIComponent(branch)+"&head_sha="+encodeURIComponent(lastCommit)+"&per_page=10",el("token").value.trim());const run=results.workflow_runs.find(x=>x.head_sha===lastCommit&&/Hybrid Anime Engine/.test(x.name));if(!run){status("Request committed है। Workflow अभी list में नहीं आई; कुछ देर बाद refresh करें।");return;}
+ el("runLink").href=run.html_url;el("runLink").textContent="Open run / artifacts";status("Job: "+jobId+"\nStatus: "+run.status+(run.conclusion?" · "+run.conclusion:"")+(run.conclusion==="success"?"\nArtifacts में preview MP4, complete plan और report मिलेंगे।":""),run.conclusion==="success"?"success":run.conclusion==="failure"?"error":"");
+ }catch(err){status(err.message,"error")}};
+</script></body></html>

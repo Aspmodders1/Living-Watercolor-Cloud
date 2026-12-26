@@ -10,7 +10,7 @@ def main():
     rate=24000;rng=random.Random(73);v=0.;sound=array.array("h");events=[];start=0
     for s in p["shots"]:
         for role in ("hero","partner"):
-            if s[role] in ("walk","dash","strike","dodge"): events.append((start+s["seconds"]*.5,s[role]))
+            if s[role] in ("walk","dash","strike","dodge","run","jump","block","stumble"): events.append((start+s["seconds"]*(.57 if s[role]=="strike" else .5),s[role]))
         start+=s["seconds"]
     for i in range(duration*rate):
         t=i/rate;v=.97*v+.03*rng.uniform(-1,1);sample=v*.13

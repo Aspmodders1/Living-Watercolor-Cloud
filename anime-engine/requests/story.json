@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "request_id": "v02-emotional-smoke",
+  "story": "जंगल में एक दोस्त उदास है। दूसरा दोस्त उसकी मदद करता है और वह मुस्कुराता है।",
+  "mode": "emotional",
+  "seconds": 12,
+  "planner": "rules",
+  "format": "portrait"
+}
