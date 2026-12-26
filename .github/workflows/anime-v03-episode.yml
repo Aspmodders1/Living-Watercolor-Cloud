@@ -1,0 +1,65 @@
+name: Anime V0.3 - Hindi episode QA
+on:
+  push:
+    branches: [hybrid-anime-engine]
+    paths:
+      - 'anime-engine/episode_*.py'
+      - 'anime-engine/render_episode.py'
+      - '.github/workflows/anime-v03-episode.yml'
+permissions:
+  contents: read
+concurrency:
+  group: anime-v03-episode-qa
+  cancel-in-progress: true
+jobs:
+  hindi-episode-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and local dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg python3-pil python3-numpy libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglx-mesa0 xvfb xauth fonts-noto-core
+      - name: Verify voice assets and sample clock
+        run: |
+          mkdir -p qa
+          /usr/bin/python3 anime-engine/episode_lip.py --out qa/lips.json
+          /usr/bin/python3 anime-engine/episode_audio.py --out qa/audio.wav
+      - name: Render bounded Hindi dialogue QA
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          xvfb-run -a blender --background --threads 4 --python-exit-code 1 --python anime-engine/render_episode.py -- --lips qa/lips.json --audio qa/audio.wav --out qa/dialogue.mp4 --start 12 --seconds 6 --width 320 --fps 12 --plates qa/plates
+          ffmpeg -v error -i qa/dialogue.mp4 -f null -
+          ffprobe -v error -count_frames -show_streams -show_format -of json qa/dialogue.mp4 > qa/probe.json
+          python3 -c 'import json;p=json.load(open("qa/probe.json"));v=next(s for s in p["streams"] if s["codec_type"]=="video");assert int(v["nb_read_frames"])==72;assert any(s["codec_type"]=="audio" for s in p["streams"]);assert abs(float(p["format"]["duration"])-6)<0.1'
+      - name: Gemini live planning check (one request; explicit configured model only)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.ANIME_GEMINI_MODEL }}
+        run: |
+          python3 - <<'PY'
+          import os,sys,json
+          sys.path.insert(0,"anime-engine")
+          from plan import gemini
+          if not os.getenv("GEMINI_API_KEY") or not os.getenv("GEMINI_MODEL"):
+              result={"status":"skipped","reason":"GEMINI_API_KEY and ANIME_GEMINI_MODEL must both be configured"}
+          else:
+              try:
+                  p=gemini("दो दोस्त जंगल में मिलते हैं और एक दूसरे की मदद करते हैं।","emotional",6)
+                  result={"status":"passed","seconds":sum(s["seconds"] for s in p["shots"]), "plan":p}
+              except Exception as exc:
+                  result={"status":"failed","error_type":type(exc).__name__}
+          open("qa/gemini-live.json","w").write(json.dumps(result,ensure_ascii=False,indent=2))
+          print("Gemini live planning:",result["status"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anime-v03-hindi-qa
+          path: |
+            qa/dialogue.mp4
+            qa/lips.json
+            qa/probe.json
+            qa/gemini-live.json
+          retention-days: 3
