@@ -24,7 +24,7 @@ jobs:
       - name: Install local rendering tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg python3-numpy
+          sudo apt-get install -y blender ffmpeg python3-numpy libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglx-mesa0 xvfb xauth
       - name: Validate planner and create two-second test
         run: |
           /usr/bin/python3 anime-engine/test_plan.py
@@ -34,7 +34,7 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          blender --background --threads 4 --python-exit-code 1 --python anime-engine/render.py -- --plan qa/plan.json --out frames --fps 8 --width 240
+          xvfb-run -a blender --background --threads 4 --python-exit-code 1 --python anime-engine/render.py -- --plan qa/plan.json --out frames --fps 8 --width 240
           /usr/bin/python3 anime-engine/encode.py --plan qa/plan.json --frames frames --out qa/demo.mp4 --fps 8
           /usr/bin/python3 verify.py qa/demo.mp4 --report qa/report.json
       - uses: actions/upload-artifact@v4
