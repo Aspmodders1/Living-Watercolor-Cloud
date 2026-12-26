@@ -1,0 +1,44 @@
+name: Hybrid Anime Engine - bounded development QA
+on:
+  push:
+    branches: [hybrid-anime-engine]
+    paths:
+      - 'anime-engine/**'
+      - '.github/workflows/blender-render.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: anime-engine-qa
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [emotional, action]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install local rendering tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg python3-numpy
+      - name: Validate planner and create two-second test
+        run: |
+          /usr/bin/python3 anime-engine/test_plan.py
+          mkdir -p qa
+          /usr/bin/python3 anime-engine/plan.py --demo --mode "${{ matrix.mode }}" --seconds 2 --out qa/plan.json
+      - name: Render real 2D and 3D animation headlessly
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          blender --background --threads 4 --python-exit-code 1 --python anime-engine/render.py -- --plan qa/plan.json --out frames --fps 8 --width 240
+          /usr/bin/python3 anime-engine/encode.py --plan qa/plan.json --frames frames --out qa/demo.mp4 --fps 8
+          /usr/bin/python3 verify.py qa/demo.mp4 --report qa/report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anime-qa-${{ matrix.mode }}
+          path: qa/
+          retention-days: 3
